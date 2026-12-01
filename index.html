@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘉義市西區興嘉國小｜行政行事曆入口</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ============================================================
+   ★ 設定區：部署時只需要改這裡 ★
+   ============================================================ */
+window.APP_CONFIG = {
+  // 把 Google Apps Script「網頁應用程式」的網址貼在引號中間。
+  // 留空白 = 示範模式（資料只存在目前這台電腦的瀏覽器裡，方便先試用）。
+  API_URL: 'https://script.google.com/macros/s/AKfycbwYHUha_P07j0_S3Fw6qyLsJcnGnG0oDJEUGTUbAxVxLPYhx6pUfY23rsT_xG6zaq_bcw/exec',
+
+  SCHOOL: '嘉義市西區興嘉國小',
+
+  // 常用地點（登錄頁下方的快速按鈕）
+  PLACES: ['禮堂', '操場', '視聽教室', '各班教室', '會議室', '圖書館'],
+
+  // 週報「新增」標記的判斷：活動在「週報發布時間」之後才定案，就標「新增」。
+  // 預設：該週一往前 3 天（上週五）中午 12:00。行政會議決定後可改這兩個數字。
+  PUBLISH_DAYS_BEFORE: 3,
+  PUBLISH_HOUR: 12
+};
+</script>
+<style>
+:root{
+  --ink:#1d2129; --ink2:#4a505c; --muted:#7a808b; --line:#e4e1db; --line2:#d6d2ca;
+  --bg:#f5f4f1; --card:#fff; --head:#1f2430; --primary:#1f5fad; --primary-d:#174a88;
+  --ok:#2e7d32; --warn-bg:#fdf3dc; --need:#9a4a12; --need-bg:#fde3d2; --danger:#b3261e;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.55}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primary)}
+.hidden{display:none!important}
+
+/* header */
+header.top{background:var(--head);color:#fff;display:flex;align-items:center;gap:20px;padding:10px 24px;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand span{opacity:.6;margin:0 6px;font-weight:400}
+nav.tabs{display:flex;gap:6px;overflow-x:auto}
+nav.tabs a{color:#fff;text-decoration:none;padding:7px 18px;border-radius:9px;white-space:nowrap;font-weight:500}
+nav.tabs a.on{background:#fff;color:var(--ink)}
+.who{margin-left:auto;font-size:13px;opacity:.85;white-space:nowrap;background:none;border:0;color:#fff;padding:6px 8px;border-radius:8px}
+.who:hover{background:rgba(255,255,255,.1)}
+.demo-bar{background:#fff4d6;color:#6b4e00;text-align:center;font-size:13px;padding:6px 12px;border-bottom:1px solid #f0dfa8}
+
+main{max-width:1400px;margin:0 auto;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+
+/* common controls */
+.btn{border:1px solid var(--line2);background:#fff;border-radius:10px;padding:9px 18px;font-weight:500;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#faf9f7}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-d)}
+.btn.dark{background:var(--head);border-color:var(--head);color:#fff}
+.btn.danger{color:var(--danger);border-color:#e3a5a0}
+.btn.sm{padding:5px 12px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.iconbtn{width:46px;height:46px;border:1px solid var(--line);background:#fff;border-radius:10px;display:grid;place-items:center;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 18px;font-size:15px}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.chips.dark .chip.on{background:var(--head);border-color:var(--head)}
+.chip.mini{padding:4px 14px;font-size:13px;background:#f1efeb;border-color:#e7e4de}
+input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,95,173,.15)}
+textarea{min-height:96px;resize:vertical}
+label.fl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.sec-title{font-weight:700;font-size:18px;margin:22px 0 10px}
+.req{color:var(--danger)}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.tag.need{background:var(--need-bg);color:var(--need)}
+.tag.new{background:var(--head);color:#fff}
+.tag.st{background:#eceae6;color:var(--ink2);font-weight:500}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--head);color:#fff;padding:12px 20px;border-radius:12px;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.toast a{color:#9cc8ff}
+
+/* register page */
+.reg{display:grid;grid-template-columns:420px 1fr;gap:28px;align-items:start}
+.cal-head{display:flex;align-items:center;justify-content:space-between}
+.cal-head h2{margin:0;font-size:22px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--ink2);margin:14px 0 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:13px;color:var(--ink2);padding:6px 0}
+.cal button{border:2px solid transparent;background:none;border-radius:10px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:16px}
+.cal button:hover{background:#f3f1ed}
+.cal button.other{color:#b5b1aa;background:#f7f6f3}
+.cal button.sun,.cal button.sat{color:#b3261e}
+.cal button.other.sun,.cal button.other.sat{color:#d9a7a3}
+.cal button.sel{border-color:var(--primary);background:#eef4fb;font-weight:700}
+.cal button.today span:first-child{text-decoration:underline;text-underline-offset:3px}
+.cal .dots{display:flex;gap:3px;height:7px}
+.cal .dots i{width:6px;height:6px;border-radius:50%}
+.daylist{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.daylist h3{margin:0;font-size:16px}
+.ditem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;background:#fff;width:100%;text-align:left}
+.ditem:hover{background:#faf9f7}
+.otag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ditem .t{color:var(--ink2);font-size:13px;white-space:nowrap}
+.side-box{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.side-box h3{margin:0 0 8px;font-size:15px}
+.del-item{background:var(--warn-bg);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+.quick{display:flex;gap:10px}
+.quick input{flex:1}
+.parse-ok{color:var(--ok);font-weight:500;margin-top:10px}
+.parse-bad{color:var(--danger);margin-top:10px}
+.dateinp{position:relative}
+.dateinp input[type=text]{padding-right:44px}
+.dateinp .pick{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;padding:6px;color:var(--ink2)}
+.dateinp input[type=date]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:22px;text-align:center;color:var(--ink2);background:#fcfbf9;cursor:pointer}
+.drop.over{border-color:var(--primary);background:#eef4fb}
+.files{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:8px;font-size:14px;background:#f6f5f2;border-radius:8px;padding:6px 10px}
+.file button{margin-left:auto;border:0;background:none;color:var(--danger)}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .sl{width:52px;height:30px;border-radius:999px;background:#c9c5be;position:relative;transition:.2s}
+.switch .sl::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.sl{background:var(--primary)}
+.switch input:checked+.sl::after{left:26px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 20px}
+.seg button.on{background:var(--head);color:#fff}
+.form-foot{display:flex;align-items:center;gap:12px;margin-top:28px;flex-wrap:wrap}
+.form-foot .note{margin-left:auto;color:var(--muted);font-size:13px}
+.editing-bar{background:#eef4fb;border:1px solid #c9dcf2;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* week page */
+.wk-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.wk-top .lbl{font-size:13px;color:var(--ink2)}
+.wk-top h2{margin:0;font-size:28px}
+.wk-top .acts{margin-left:auto;display:flex;gap:10px}
+.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px}
+.filters .fl2{font-weight:500;margin-right:2px}
+.filters .legend2{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.wk-wrap{overflow-x:auto;margin-top:20px;border-radius:var(--radius)}
+table.wk{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;table-layout:fixed}
+table.wk th{text-align:left;padding:14px 20px;font-weight:700;border-bottom:1px solid var(--line)}
+table.wk th.d{background:#f1efeb;width:200px}
+table.wk td{vertical-align:top;padding:14px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+table.wk td.d{border-left:0;padding:16px 20px}
+table.wk tr:last-child td{border-bottom:0}
+.dlabel{font-weight:700;font-size:18px}
+.big-ev{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:14px;text-align:left;border:0;width:100%}
+.wev{display:block;width:100%;text-align:left;background:#faf9f7;border:1px solid #ebe8e2;border-radius:10px;padding:10px 16px;margin-bottom:10px}
+.wev:last-child{margin-bottom:0}
+.wev:hover{border-color:var(--line2);background:#f5f3ef}
+.wev .tm{font-size:13px;color:var(--ink2)}
+.wev .sj{font-size:16px;margin:2px 0 4px}
+.wk-foot{color:var(--ink2);font-size:13px;margin-top:14px}
+.empty-week{color:var(--muted);text-align:center;padding:30px}
+.exporting{width:1300px!important;padding:24px;background:var(--bg)}
+.exporting .wk-wrap{overflow:visible}
+
+/* detail page */
+.crumb{margin-bottom:18px;color:var(--ink2);font-size:17px}
+.det{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:40px;align-items:start}
+.evcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.evcard .hd{color:#fff;display:flex;justify-content:space-between;align-items:center;padding:20px 40px;font-weight:700;font-size:20px}
+.evcard .hd small{font-weight:400;font-size:15px;opacity:.95}
+.evcard .bd{padding:28px 40px 24px}
+.evcard h1{margin:0 0 22px;font-size:34px;font-weight:900;line-height:1.3}
+.datebox{display:flex;gap:28px;align-items:center;margin-bottom:24px}
+.datebox .sq{width:122px;height:132px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.datebox .sq .m{font-size:15px}
+.datebox .sq .d{font-size:50px;font-weight:900;line-height:1.1}
+.datebox .wd{font-size:24px;font-weight:700}
+.datebox .tm{font-size:21px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:12px 0;align-items:start;font-size:17px}
+.kv .k{color:var(--ink2)}
+.kv .needrow{grid-column:1/-1;display:grid;grid-template-columns:130px 1fr;background:var(--need-bg);border-radius:12px;padding:14px 20px;margin:4px -20px}
+.kv .needrow .k{color:var(--need);font-weight:700}
+.evcard .ft{border-top:1px solid var(--line);padding:14px 40px;display:flex;justify-content:space-between;color:var(--ink2);font-size:14px}
+.det-acts{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.att-list{margin-top:12px}
+.att-list a{display:block;padding:4px 0}
+.admin h2{margin:0;font-size:22px;display:flex;align-items:baseline;gap:12px}
+.admin h2 small{font-size:13px;color:var(--ink2);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px 20px}
+.stat .k{color:var(--ink2);font-size:14px}
+.stat .v{font-weight:700;font-size:20px;margin-top:4px}
+.stat .v.ok{color:var(--ok)}
+.stat.wide{grid-column:1/-1}
+.logs{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.log{display:grid;grid-template-columns:170px 120px 1fr;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+.log:last-child{border-bottom:0}
+.log .tm,.log .u{color:var(--ink2);font-size:14px}
+.log .tx{font-size:16px}
+.notice{background:var(--warn-bg);border-radius:12px;padding:14px 20px;margin-top:22px;font-size:15px}
+.notice.red{background:#fde7e5;color:#7a1d17}
+
+/* poster (download card) */
+#posterHost{position:fixed;left:-99999px;top:0}
+.poster{width:800px;background:#fff;font-family:"Noto Sans TC",sans-serif;color:var(--ink)}
+.poster .hd{color:#fff;display:flex;justify-content:space-between;align-items:center;padding:28px 54px}
+.poster .hd b{font-size:34px}
+.poster .hd small{font-size:22px}
+.poster .bd{padding:46px 54px 30px}
+.poster h1{margin:0 0 36px;font-size:54px;font-weight:900;line-height:1.25}
+.poster .datebox .sq{width:150px;height:146px}
+.poster .datebox .sq .d{font-size:66px}
+.poster .datebox .wd{font-size:34px}
+.poster .datebox .tm{font-size:28px}
+.poster .kv{grid-template-columns:130px 1fr;font-size:24px;gap:18px 0;margin-top:30px}
+.poster .kv .needrow{grid-template-columns:110px 1fr;margin:4px -20px}
+.poster .ft{border-top:1px solid var(--line);margin-top:50px;padding:28px 54px;display:flex;justify-content:space-between;align-items:center}
+.poster .ft b{font-size:20px}
+.poster .ft div div{color:var(--ink2);font-size:16px;margin-top:6px}
+.poster .qr{width:130px;height:130px}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,22,28,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 14px;font-size:19px}
+.modal .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.login-need{text-align:center;padding:60px 20px}
+
+@media (max-width:1000px){
+  .reg,.det{grid-template-columns:1fr}
+  .det{gap:24px}
+}
+@media (max-width:640px){
+  main{padding:16px}
+  header.top{padding:8px 16px;gap:10px;flex-wrap:wrap}
+  .brand{font-size:16px}
+  .who{margin-left:auto}
+  nav.tabs{order:3;width:100%}
+  .card{padding:18px}
+  .row3,.row2{grid-template-columns:1fr}
+  .wk-top{display:grid;grid-template-columns:46px 1fr 46px;gap:10px;align-items:center}
+  .wk-top>div:nth-child(2){text-align:center}
+  .wk-top .acts{grid-column:1/-1}
+  .wk-top h2{font-size:19px}
+  .wk-top .acts{margin-left:0;width:100%}
+  .wk-top .acts .btn{flex:1}
+  .evcard .hd,.evcard .bd,.evcard .ft{padding-left:22px;padding-right:22px}
+  .evcard h1{font-size:26px}
+  .kv{grid-template-columns:90px 1fr;font-size:16px}
+  .kv .needrow{grid-template-columns:80px 1fr;margin:4px -10px;padding:12px}
+  .stats{grid-template-columns:1fr}
+  .log{grid-template-columns:1fr;gap:2px}
+  .quick{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand">嘉義市西區興嘉國小<span>|</span>行政行事曆入口</div>
+  <nav class="tabs">
+    <a href="#/register" data-tab="register">登錄</a>
+    <a href="#/week" data-tab="week">週報</a>
+    <a href="#/event" data-tab="event">活動詳細</a>
+  </nav>
+  <button class="who" id="whoBtn" title="登入 / 登出">登入</button>
+</header>
+<div class="demo-bar hidden" id="demoBar">示範模式：尚未連上 Google 試算表，資料只存在這台電腦的瀏覽器裡。照「部署說明」把網址填入 index.html 就會改成正式模式。</div>
+<main id="app"></main>
+<div id="posterHost"></div>
+
+<script>
+(function(){
+'use strict';
+const C = window.APP_CONFIG;
+const DEMO = !C.API_URL;
+
+/* ---------- constants ---------- */
+const OFFICES = [
+  {name:'學校重大行事曆', short:'重大', color:'#c8553d', bg:'#f6d9d2', head:'#b0412b'},
+  {name:'教務處', short:'教務', color:'#6b6aa8', bg:'#e4e3f1', head:'#55548f'},
+  {name:'學務處', short:'學務', color:'#2f7ab8', bg:'#d9e9f7', head:'#1f6aa0'},
+  {name:'總務處', short:'總務', color:'#a07a52', bg:'#efe3d6', head:'#86613b'},
+  {name:'輔導室', short:'輔導', color:'#d4a41c', bg:'#faefc9', head:'#a87f05'}
+];
+const OFF = Object.fromEntries(OFFICES.map(o=>[o.name,o]));
+const GRADES = ['一年級','二年級','三年級','四年級','五年級','六年級'];
+const TARGETS = ['全校',...GRADES,'導師','科任','家長'];
+const STATUSES = ['草稿','確認中','已定案'];
+const WD = ['日','一','二','三','四','五','六'];
+const CN_NUM = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'日':0,'天':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':0};
+
+/* ---------- state ---------- */
+const S = {
+  events: [], logs: [], loaded:false,
+  user: load('cal_user', null),           // {name, key}
+  calMonth: null, selDate: null,
+  weekStart: null, wkOffice:'全部', wkVer:'全部對象',
+  form: null, editingId: null, newFiles: [],
+  lastEventId: load('cal_last_event', null)
+};
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- date helpers ---------- */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const mondayOf = d => { const x = new Date(d); x.setHours(0,0,0,0); const w = (x.getDay()+6)%7; return addDays(x,-w); };
+const roc = s => { if(!s) return ''; const d = pd(s); return `${d.getFullYear()-1911}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`; };
+const rocW = s => s ? `${roc(s)}（${WD[pd(s).getDay()]}）` : '';
+const md = s => { const d = pd(s); return `${pad(d.getMonth()+1)}/${pad(d.getDate())}`; };
+const mdW = s => `${md(s)}（${WD[pd(s).getDay()]}）`;
+const nowStr = () => { const d = new Date(); return `${iso(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+function parseDateInput(t){
+  t = String(t||'').trim().replace(/（.*?）|\(.*?\)/g,'').trim();
+  if(!t) return '';
+  let m = t.match(/^(\d{2,4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/);
+  if(!m && /^\d{7}$/.test(t)) m = [0, t.slice(0,3), t.slice(3,5), t.slice(5,7)];
+  if(!m && /^\d{8}$/.test(t)) m = [0, t.slice(0,4), t.slice(4,6), t.slice(6,8)];
+  let y, mo, d;
+  if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; if(y < 1000) y += 1911; }
+  else { const n = t.match(/^(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/); if(!n) return null; y = today().getFullYear(); mo = +n[1]; d = +n[2]; }
+  const dt = new Date(y, mo-1, d);
+  if(dt.getMonth() !== mo-1) return null;
+  return iso(dt);
+}
+function timeKey(t){
+  t = t||'';
+  const m = t.match(/(\d{1,2})[:：](\d{2})/);
+  if(m) return pad(+m[1])+':'+m[2];
+  if(/全天|整天/.test(t)) return '00:00';
+  if(/早|晨/.test(t)) return '07:30';
+  if(/午休|中午/.test(t)) return '12:30';
+  if(/放學/.test(t)) return '16:00';
+  if(!t) return '00:01';
+  return '23:00';
+}
+function timeDisplay(t){ // "13:30 – 14:20" => 下午 1:30 – 2:20
+  if(!t) return '全天';
+  const m = t.match(/(\d{1,2})[:：](\d{2})(?:\s*[-–~～至到]\s*(\d{1,2})[:：](\d{2}))?/);
+  if(!m) return t;
+  const h = +m[1], ap = h < 12 ? '上午' : (h < 18 ? '下午' : '晚上');
+  const h12 = x => (x % 12) || 12;
+  let s = `${ap} ${h12(h)}:${m[2]}`;
+  if(m[3]) s += ` – ${h12(+m[3])}:${m[4]}`;
+  else if(/起/.test(t)) s += ' 起';
+  return s;
+}
+function dateRangeText(e){
+  if(!e.endDate || e.endDate === e.startDate) return rocW(e.startDate);
+  return `${rocW(e.startDate)} – ${rocW(e.endDate)}`;
+}
+function targetText(tg){
+  const a = splitList(tg);
+  if(!a.length) return '';
+  if(a.includes('全校')) return '全校師生';
+  const g = a.filter(x=>GRADES.includes(x));
+  const out = [];
+  g.forEach(x=>out.push(x+'學生'));
+  if(a.includes('導師')){ if(g.length) g.forEach(x=>out.push(x+'導師')); else out.push('導師'); }
+  if(a.includes('科任')) out.push('科任教師');
+  if(a.includes('家長')) out.push('家長');
+  return out.join('、');
+}
+const splitList = s => Array.isArray(s) ? s : String(s||'').split(/[,、，]/).map(x=>x.trim()).filter(Boolean);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const att = e => { try{ return Array.isArray(e.attachments) ? e.attachments : JSON.parse(e.attachments||'[]'); }catch(x){ return []; } };
+const isTrue = v => v === true || v === 'TRUE' || v === 'true' || v === '是';
+
+/* ---------- toast & modal ---------- */
+let toastTimer;
+function toast(html, ms=3500){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());
+  const t = document.createElement('div'); t.className='toast'; t.innerHTML = html; document.body.appendChild(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.remove(), ms);
+}
+function modal(html, onMount){
+  const bg = document.createElement('div'); bg.className='modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog">${html}</div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('mousedown', e=>{ if(e.target===bg) close(); });
+  onMount && onMount(bg.querySelector('.modal'), close);
+  return close;
+}
+function confirmBox(msg, okText='確定', danger=false){
+  return new Promise(res=>{
+    modal(`<h3>請確認</h3><div>${msg}</div><div class="acts"><button class="btn" data-x>返回</button><button class="btn ${danger?'danger':'primary'}" data-ok>${okText}</button></div>`,
+      (m, close)=>{ m.querySelector('[data-x]').onclick=()=>{close();res(false)}; m.querySelector('[data-ok]').onclick=()=>{close();res(true)}; });
+  });
+}
+
+/* ============================================================
+   後端：正式模式呼叫 Google Apps Script；示範模式用瀏覽器儲存
+   ============================================================ */
+async function api(action, payload={}){
+  const body = Object.assign({action, key:(S.user&&S.user.key)||'', user:(S.user&&S.user.name)||''}, payload);
+  if(DEMO) return localApi(body);
+  const res = await fetch(C.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  let data;
+  try{ data = await res.json(); }catch(e){ throw new Error('無法讀取伺服器回應，請確認 Apps Script 已部署為「所有人」皆可存取'); }
+  if(!data.ok) throw new Error(data.error || '發生錯誤');
+  return data;
+}
+
+const LABELS = {office:'處室', subject:'主旨', startDate:'起始日期', endDate:'截止日期', time:'時間', location:'地點', targets:'對象', needs:'需配合事項', contact:'聯絡人', note:'備註', toWeb:'上校網', status:'狀態', attachments:'附件'};
+function fmtVal(k, v){
+  if(k==='startDate'||k==='endDate') return v ? roc(v) : '（空白）';
+  if(k==='toWeb') return isTrue(v) ? '要' : '不要';
+  if(k==='attachments') return att({attachments:v}).length + ' 份';
+  return v===''||v==null ? '（空白）' : String(v);
+}
+function demoSeed(){
+  const mk = (o)=>Object.assign({id:'', office:'', subject:'', startDate:'', endDate:'', time:'', location:'', targets:'', needs:'', contact:'', note:'', attachments:'[]', toWeb:true, status:'已定案', createdAt:'2026-11-20 09:00:00', createdBy:'示範', updatedAt:'2026-11-20 09:00:00', updatedBy:'示範', finalizedAt:'2026-11-20 09:00:00', webImportedAt:'', calendarEventId:'', calendarSyncedAt:'', pendingDelete:''}, o);
+  const ev = [
+    mk({id:'demo01', office:'教務處', subject:'補救教學篩選測驗（三至六年級）', startDate:'2026-11-30', endDate:'2026-11-30', time:'08:00 起', targets:'三年級,四年級,五年級,六年級,導師', needs:'導師協助監考，測驗卷於 7:50 至教務處領取', contact:'教務處 教學組'}),
+    mk({id:'demo02', office:'總務處', subject:'飲水機濾心更換', startDate:'2026-11-30', endDate:'2026-11-30', time:'午休', location:'各樓層', targets:'全校', contact:'總務處 事務組', toWeb:false}),
+    mk({id:'demo03', office:'教務處', subject:'期末評量命題繳交截止', startDate:'2026-12-01', endDate:'2026-12-01', time:'全天', targets:'導師,科任', needs:'請將命題檔案上傳至教務處雲端資料夾', contact:'教務處 教學組'}),
+    mk({id:'demo04', office:'學務處', subject:'社團成果發表報名截止', startDate:'2026-12-01', endDate:'2026-12-01', time:'全天', targets:'導師', needs:'請導師彙整班上報名名單交至學務處', contact:'學務處 訓育組'}),
+    mk({id:'demo05', office:'學務處', subject:'四年級交通安全宣導', startDate:'2026-12-02', endDate:'2026-12-02', time:'13:30 – 14:20', location:'禮堂', targets:'四年級,導師', needs:'導師 13:20 帶隊至禮堂，學生攜帶聯絡簿', contact:'學務處 訓育組', attachments:'[{"name":"交通安全宣導流程.pdf","url":"#"}]', createdAt:'2026-11-26 14:02:00', createdBy:'訓育組', finalizedAt:'2026-11-27 09:16:00', webImportedAt:'2026-11-28 10:30:00', calendarSyncedAt:'2026-11-27 09:16:00', calendarEventId:'demo'}),
+    mk({id:'demo06', office:'輔導室', subject:'認輔教師會議', startDate:'2026-12-02', endDate:'2026-12-02', time:'15:40', location:'輔導室', targets:'導師,科任', contact:'輔導室 輔導組'}),
+    mk({id:'demo07', office:'學務處', subject:'環境教育影片欣賞', startDate:'2026-12-03', endDate:'2026-12-03', time:'12:40', location:'各班教室', targets:'全校', contact:'學務處 衛生組', finalizedAt:'2026-11-28 08:00:00'}),
+    mk({id:'demo08', office:'總務處', subject:'校園環境消毒，請關好門窗', startDate:'2026-12-03', endDate:'2026-12-03', time:'放學後', targets:'全校', needs:'放學前請關好教室門窗', contact:'總務處 事務組'}),
+    mk({id:'demo09', office:'教務處', subject:'期末評量範圍公告', startDate:'2026-12-04', endDate:'2026-12-04', time:'全天', targets:'全校', contact:'教務處 教學組'}),
+    mk({id:'demo10', office:'學校重大行事曆', subject:'校務會議', startDate:'2026-12-04', endDate:'2026-12-04', time:'14:00', location:'會議室', targets:'導師,科任', contact:'校長室'}),
+    mk({id:'demo11', office:'學務處', subject:'冬季路跑活動', startDate:'2026-12-09', endDate:'2026-12-09', time:'08:00 – 10:00', location:'操場', targets:'全校', status:'確認中', finalizedAt:'', contact:'學務處 體衛組'}),
+    mk({id:'demo12', office:'輔導室', subject:'家庭教育講座', startDate:'2026-12-16', endDate:'2026-12-16', time:'18:30 – 20:00', location:'視聽教室', targets:'家長', contact:'輔導室'}),
+    mk({id:'demo13', office:'總務處', subject:'消防安全設備檢修', startDate:'2026-12-18', endDate:'2026-12-18', time:'全天', targets:'全校', status:'草稿', finalizedAt:'', contact:'總務處'})
+  ];
+  const lg = [
+    {time:'2026-11-26 14:02:00', eventId:'demo05', user:'訓育組', text:'建立活動（草稿）'},
+    {time:'2026-11-27 09:15:00', eventId:'demo05', user:'訓育組', text:'地點：操場 → 禮堂'},
+    {time:'2026-11-27 09:16:00', eventId:'demo05', user:'訓育組', text:'狀態：草稿 → 已定案'},
+    {time:'2026-11-28 10:30:00', eventId:'demo05', user:'文書', text:'匯入校務行政系統'}
+  ];
+  return {events:ev, logs:lg};
+}
+function localDB(){ let db = load('cal_demo_db', null); if(!db){ db = demoSeed(); save('cal_demo_db', db); } return db; }
+async function localApi(b){
+  const db = localDB();
+  const log = (id, text) => db.logs.push({time:nowStr(), eventId:id, user:shortUser(b.user), text});
+  const done = r => { save('cal_demo_db', db); return Object.assign({ok:true}, r||{}); };
+  switch(b.action){
+    case 'login': return {ok:true};
+    case 'list': return {ok:true, events:db.events, logs:db.logs};
+    case 'save': {
+      const n = b.event; const now = nowStr();
+      let ex = db.events.find(x=>x.id===n.id);
+      const files = (b.files||[]).map(f=>({name:f.name, url: f.data.length < 1400000 ? `data:${f.mimeType};base64,${f.data}` : '#'}));
+      n.attachments = JSON.stringify(att(n).concat(files));
+      if(!ex){
+        n.id = 'e' + Date.now().toString(36);
+        Object.assign(n, {createdAt:now, createdBy:shortUser(b.user), updatedAt:now, updatedBy:shortUser(b.user), finalizedAt: n.status==='已定案'?now:'', webImportedAt:'', calendarEventId: n.status==='已定案'?'demo':'', calendarSyncedAt: n.status==='已定案'?now:'', pendingDelete:''});
+        db.events.push(n); log(n.id, `建立活動（${n.status}）`);
+        return done({event:n});
+      }
+      const changes = diff(ex, n);
+      if(!changes.length && !files.length) return done({event:ex, unchanged:true});
+      const dateOrSubj = ['startDate','endDate','subject'].some(k=>String(ex[k]||'')!==String(n[k]||''));
+      const old = Object.assign({}, ex);
+      Object.keys(LABELS).forEach(k=>{ ex[k] = n[k]; });
+      ex.updatedAt = now; ex.updatedBy = shortUser(b.user);
+      if(ex.status==='已定案' && old.status!=='已定案') ex.finalizedAt = now;
+      if(old.webImportedAt && dateOrSubj){ ex.pendingDelete = `${roc(old.startDate)} ${old.subject}`; ex.webImportedAt=''; }
+      if(ex.status==='已定案'){ ex.calendarEventId='demo'; ex.calendarSyncedAt=now; } else { ex.calendarEventId=''; ex.calendarSyncedAt=''; }
+      changes.forEach(t=>log(ex.id, t));
+      if(ex.pendingDelete && old.webImportedAt && dateOrSubj) log(ex.id, '已匯入校網的活動改了日期或主旨，列入「需到系統刪除」');
+      return done({event:ex});
+    }
+    case 'cancel': {
+      const ex = db.events.find(x=>x.id===b.id); if(!ex) throw new Error('找不到活動');
+      const old = ex.status; ex.status='已取消'; ex.updatedAt=nowStr(); ex.updatedBy=shortUser(b.user); ex.calendarEventId=''; ex.calendarSyncedAt='';
+      if(ex.webImportedAt){ ex.pendingDelete = `${roc(ex.startDate)} ${ex.subject}`; ex.webImportedAt=''; }
+      log(ex.id, `狀態：${old} → 已取消`); return done({event:ex});
+    }
+    case 'markImported': {
+      (b.ids||[]).forEach(id=>{ const ex = db.events.find(x=>x.id===id); if(ex){ ex.webImportedAt = nowStr(); log(id, '匯入校務行政系統'); } });
+      return done();
+    }
+    case 'clearPendingDelete': {
+      const ex = db.events.find(x=>x.id===b.id); if(ex){ ex.pendingDelete=''; log(b.id, '已在校務行政系統刪除舊資料'); }
+      return done();
+    }
+  }
+  throw new Error('未知的動作');
+}
+function diff(o, n){
+  const out = [];
+  Object.keys(LABELS).forEach(k=>{
+    let a = o[k], b = n[k];
+    if(k==='toWeb'){ a = isTrue(a); b = isTrue(b); }
+    if(k==='attachments'){ a = att(o).length; b = att(n).length; }
+    if(String(a==null?'':a) !== String(b==null?'':b)){
+      if(k==='needs'||k==='note') out.push(`${LABELS[k]}：已修改`);
+      else out.push(`${LABELS[k]}：${fmtVal(k, o[k])} → ${fmtVal(k, n[k])}`);
+    }
+  });
+  return out;
+}
+const shortUser = u => { u = String(u||'').trim(); const p = u.split(/\s+/); return p[p.length-1] || u || '未具名'; };
+
+async function refresh(){
+  try{
+    const r = await api('list');
+    S.events = (r.events||[]).map(normalize);
+    S.logs = r.logs || [];
+    S.loaded = true;
+  }catch(e){
+    S.loaded = true;
+    toast('讀取資料失敗：' + esc(e.message), 6000);
+  }
+}
+function normalize(e){
+  e.endDate = e.endDate || e.startDate;
+  return e;
+}
+const finalEvents = () => S.events.filter(e=>e.status==='已定案');
+const visibleEvents = () => S.events.filter(e=>e.status!=='已取消' && (S.user || e.status==='已定案'));
+function eventsOn(dateStr, list){
+  return (list||visibleEvents()).filter(e=>e.startDate<=dateStr && (e.endDate||e.startDate)>=dateStr)
+    .sort((a,b)=>timeKey(a.time).localeCompare(timeKey(b.time)));
+}
+
+/* ============================================================
+   快速輸入判讀（規則式，不需 API 金鑰）
+   ============================================================ */
+function parseQuick(text, base){
+  base = base || today();
+  let t = ' ' + String(text||'').replace(/\s+/g,' ') + ' ';
+  const r = {};
+  // 日期
+  let m;
+  if((m = t.match(/(\d{2,4})\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?/))){
+    let y = +m[1]; if(y<1000) y+=1911; r.date = iso(new Date(y, +m[2]-1, +m[3])); t = t.replace(m[0],' ');
+  } else if((m = t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]?/)) || (m = t.match(/(?<![\d:：])(\d{1,2})\/(\d{1,2})(?![\d:：])/))){
+    let d = new Date(base.getFullYear(), +m[1]-1, +m[2]);
+    if(d < addDays(base,-60)) d.setFullYear(d.getFullYear()+1);
+    r.date = iso(d); t = t.replace(m[0],' ');
+  } else if((m = t.match(/大後天|後天|明天|今天/))){
+    r.date = iso(addDays(base, {'今天':0,'明天':1,'後天':2,'大後天':3}[m[0]])); t = t.replace(m[0],' ');
+  } else if((m = t.match(/(下下|下個|下|本|這個|這)?\s*(週|周|星期|禮拜)\s*([一二三四五六日天1-7])/))){
+    const pre = m[1]||''; let wk = pre.startsWith('下下') ? 2 : (pre.startsWith('下') ? 1 : 0);
+    const n = CN_NUM[m[3]]; const off = n===0 ? 6 : n-1;
+    let d = addDays(mondayOf(base), wk*7 + off);
+    if(!pre && d < base) d = addDays(d, 7);
+    r.date = iso(d); t = t.replace(m[0],' ');
+  }
+  // 時間
+  const P = '(上午|早上|中午|下午|晚上)?';
+  const T = '(\\d{1,2})(?:[:：](\\d{2})|\\s*[點時]\\s*(半|\\d{1,2}\\s*分)?)';
+  const re = new RegExp(P + '\\s*' + T + '(?:\\s*[-–~～至到]\\s*' + P + '\\s*' + T + ')?');
+  const toHM = (ap, h, mm, half) => {
+    h = +h; let mi = mm ? +mm : (half ? (half==='半'?30:parseInt(half)) : 0);
+    if((ap==='下午'||ap==='晚上') && h<12) h+=12;
+    if(ap==='中午' && h<6) h+=12;
+    if(!ap && h>=1 && h<=6) h+=12; // 國小作息：沒寫上下午的 1~6 點視為下午
+    return pad(h)+':'+pad(mi);
+  };
+  if((m = t.match(re))){
+    const s = toHM(m[1], m[2], m[3], m[4]);
+    r.time = s;
+    if(m[6]){ const e = toHM(m[5]||m[1], m[6], m[7], m[8]); r.time = `${s} – ${e}`; }
+    t = t.replace(m[0],' ');
+  } else if((m = t.match(/全天|整天|午休|放學後|早自修|晨光時間/))){
+    r.time = m[0]==='整天'?'全天':m[0]; t = t.replace(m[0],' ');
+  }
+  // 對象
+  const tg = new Set();
+  if(/全校/.test(text)) tg.add('全校');
+  const gi = s => { const x = '一二三四五六'.indexOf(s); return x>=0 ? x : (+s-1); };
+  let gr; const grRe = /([一二三四五六1-6])\s*[至到~～-]\s*([一二三四五六1-6])\s*年級/g;
+  while((gr = grRe.exec(text))){ for(let i=gi(gr[1]); i<=gi(gr[2]); i++) if(GRADES[i]) tg.add(GRADES[i]); }
+  const g1 = /([一二三四五六1-6])\s*年級/g; while((gr = g1.exec(text))) if(GRADES[gi(gr[1])]) tg.add(GRADES[gi(gr[1])]);
+  if(/導師/.test(text)) tg.add('導師');
+  if(/科任/.test(text)) tg.add('科任');
+  if(/家長/.test(text)) tg.add('家長');
+  if(tg.has('全校')) { tg.clear(); tg.add('全校'); }
+  if(tg.size) r.targets = [...tg];
+  // 地點
+  const place = C.PLACES.find(p=>text.includes(p));
+  if(place) r.location = place;
+  // 處室
+  r.office = guessOffice(text);
+  // 主旨：剩下的文字
+  const subj = t.replace(/^[\s,，、:：。.]+|[\s,，、:：。.]+$/g,'').replace(/\s{2,}/g,' ');
+  if(subj) r.subject = subj;
+  return r;
+}
+function guessOffice(text){
+  const rules = [
+    ['學校重大行事曆', /校務會議|開學|休業式|結業式|畢業典禮|校慶|運動會|期初|期末校務/],
+    ['輔導室', /輔導|認輔|特教|家庭教育|性平|生命教育|親職/],
+    ['總務處', /修繕|消毒|飲水|濾心|採購|工程|停電|停水|消防|設備檢修|午餐廠商/],
+    ['教務處', /教學|評量|命題|補救|課程|段考|閱讀|圖書|註冊|教科書|公開授課/],
+    ['學務處', /宣導|社團|衛生|體育|路跑|健康|交通安全|訓育|升旗|午餐|疫苗|環境教育/]
+  ];
+  const f = rules.find(([,re])=>re.test(text));
+  return f ? f[0] : '';
+}
+function parseNotice(text){
+  const out = {};
+  const grab = re => { const m = text.match(re); return m ? m[1].trim().replace(/[。，,]\s*$/,'') : ''; };
+  let subj = grab(/主\s*旨\s*[:：]\s*([^\n]+)/);
+  if(subj) subj = subj.replace(/[，,]?\s*(請\s*查照|請\s*鑒核|敬請.*|請.*?配合.*|請.*?轉知.*)[。.]?$/,'').replace(/^(檢送|有關|為辦理|函轉|轉知)/,'').replace(/^.*?[「『](.+?)[」』].*$/,'$1').trim();
+  const when = grab(/(?:活動)?(?:時間|日期)\s*[:：]\s*([^\n]+)/);
+  const where = grab(/(?:活動)?地\s*點\s*[:：]\s*([^\n]+)/);
+  const who = grab(/(?:參加)?(?:對象|人員)\s*[:：]\s*([^\n]+)/);
+  const contact = grab(/(?:聯絡人|承辦人|聯絡窗口)\s*[:：]\s*([^\n]+)/);
+  const needs = grab(/(?:配合事項|注意事項|請配合)\s*[:：]\s*([^\n]+)/) ||
+    ((text.match(/[^。\n]*(?:請|煩請)[^。\n]*(?:導師|老師|各班)[^。\n]*/)||[''])[0].trim());
+  const q = parseQuick(when || text);
+  if(q.date) out.startDate = q.date;
+  if(q.time) out.time = q.time;
+  const q2 = parseQuick(text);
+  if(!out.startDate && q2.date) out.startDate = q2.date;
+  if(!out.time && q2.time) out.time = q2.time;
+  const tgQ = parseQuick(who || text);
+  if(tgQ.targets) out.targets = tgQ.targets;
+  out.location = where || q2.location || '';
+  out.contact = contact;
+  out.needs = needs;
+  out.subject = subj || (text.split('\n').map(s=>s.trim()).find(s=>s.length>3)||'').slice(0,40);
+  out.office = guessOffice(text);
+  Object.keys(out).forEach(k=>{ if(!out[k] || (Array.isArray(out[k])&&!out[k].length)) delete out[k]; });
+  return out;
+}
+
+/* ============================================================
+   Router
+   ============================================================ */
+function route(){
+  const h = location.hash.replace(/^#\/?/,'');
+  const [page, arg] = h.split('/');
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on', a.dataset.tab === (page||'week')));
+  window.scrollTo(0,0);
+  if(page==='register') return renderRegister();
+  if(page==='event') return renderEvent(arg || S.lastEventId);
+  return renderWeek(arg);
+}
+
+function renderWho(){
+  const b = document.getElementById('whoBtn');
+  b.textContent = S.user ? `登入者：${S.user.name}` : '行政登入';
+}
+function openLogin(after){
+  modal(`<h3>行政登入</h3>
+    <label class="fl">處室／組別（會記在異動紀錄）</label>
+    <input type="text" id="lgName" placeholder="例：學務處 訓育組" value="${esc(S.user?S.user.name:'')}">
+    <label class="fl" style="margin-top:12px">行政密碼</label>
+    <input type="password" id="lgKey" placeholder="${DEMO?'示範模式隨便輸入即可':'請向資訊組索取'}">
+    <div class="hint">老師看週報與活動詳細不需要登入；登錄活動、看管理資訊才需要。</div>
+    <div class="parse-bad hidden" id="lgErr"></div>
+    <div class="acts">${S.user?'<button class="btn danger" data-out>登出</button>':''}<button class="btn" data-x>取消</button><button class="btn primary" data-ok>登入</button></div>`,
+  (m, close)=>{
+    m.querySelector('[data-x]').onclick = close;
+    const out = m.querySelector('[data-out]');
+    if(out) out.onclick = async ()=>{ S.user=null; save('cal_user', null); close(); renderWho(); await refresh(); route(); };
+    const go = async ()=>{
+      const name = m.querySelector('#lgName').value.trim(), key = m.querySelector('#lgKey').value;
+      const err = m.querySelector('#lgErr');
+      if(!name){ err.textContent='請填處室／組別'; err.classList.remove('hidden'); return; }
+      try{
+        const prev = S.user; S.user = {name, key};
+        await api('login').catch(e=>{ S.user = prev; throw e; });
+        save('cal_user', S.user); close(); renderWho(); toast('已登入：'+esc(name));
+        await refresh(); after ? after() : route();
+      }catch(e){ err.textContent = e.message; err.classList.remove('hidden'); }
+    };
+    m.querySelector('[data-ok]').onclick = go;
+    m.querySelector('#lgKey').addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+    setTimeout(()=>m.querySelector(S.user?'#lgKey':'#lgName').focus(), 50);
+  });
+}
+
+/* ============================================================
+   登錄頁
+   ============================================================ */
+function blankForm(date){
+  const myOffice = S.user ? (OFFICES.find(o=>S.user.name.includes(o.name) || S.user.name.includes(o.short))||{}).name : '';
+  return {id:'', office: myOffice||'', subject:'', startDate: date||'', endDate: date||'', time:'', location:'', targets:[], needs:'', contact: S.user?S.user.name:'', note:'', attachments:[], toWeb:true, status:'草稿'};
+}
+function renderRegister(){
+  const app = document.getElementById('app');
+  if(!S.user){
+    app.innerHTML = `<div class="card login-need"><h2 style="margin-top:0">登錄活動需要先行政登入</h2><p class="hint" style="font-size:15px">老師只要看週報的話，請點上方「週報」。</p><button class="btn primary" id="goLogin">行政登入</button></div>`;
+    document.getElementById('goLogin').onclick = ()=>openLogin();
+    return;
+  }
+  if(!S.form) S.form = blankForm(S.selDate || iso(today()));
+  if(!S.selDate) S.selDate = S.form.startDate || iso(today());
+  if(!S.calMonth){ const d = pd(S.selDate); S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1); }
+  const f = S.form;
+  app.innerHTML = `
+  <div class="reg">
+    <div class="card" id="calCard"></div>
+    <div class="card">
+      ${S.editingId ? `<div class="editing-bar">✏️ 正在編輯：<b>${esc(f.subject)}</b><button class="btn sm" id="stopEdit" style="margin-left:auto">改成新增活動</button></div>` : ''}
+      <h2 style="margin:0 0 4px;font-size:22px">${S.editingId?'編輯活動':'新增活動'}</h2>
+      <div class="sec-title">快速輸入</div>
+      <div class="quick"><input type="text" id="qInput" placeholder="例：下週三下午1:30 四年級交通安全宣導"><button class="btn dark" id="qBtn">判讀</button></div>
+      <div id="qResult"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn sm" id="noticeBtn" style="border-color:var(--primary);color:var(--primary)">貼上通知文字，自動帶入</button>
+        <span class="hint" style="margin:0">整理一長段公文或會議紀錄時再用</span>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 4px">
+
+      <div class="sec-title">處室 <span class="req">*</span></div>
+      <div class="chips" id="fOffice">${OFFICES.map(o=>`<button type="button" class="chip ${f.office===o.name?'on':''}" data-v="${o.name}">${o.name}</button>`).join('')}</div>
+
+      <div class="sec-title">主旨 <span class="req">*</span></div>
+      <input type="text" id="fSubject" value="${esc(f.subject)}" placeholder="四年級交通安全宣導">
+      <div class="hint">已匯入校網後請盡量不要改主旨，細節寫在地點或備註</div>
+
+      <div class="row3" style="margin-top:20px">
+        <div><label class="fl">起始日期 <span class="req">*</span></label>${dateField('fStart', f.startDate)}</div>
+        <div><label class="fl">截止日期</label>${dateField('fEnd', f.endDate)}</div>
+        <div><label class="fl">時間</label><input type="text" id="fTime" value="${esc(f.time)}" placeholder="13:30 – 14:20／全天／午休"></div>
+      </div>
+
+      <div class="sec-title">地點</div>
+      <input type="text" id="fLoc" value="${esc(f.location)}" placeholder="輸入或點選下方常用地點">
+      <div class="chips" style="margin-top:10px" id="fPlaces">${C.PLACES.map(p=>`<button type="button" class="chip mini" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+
+      <div class="sec-title">對象（可複選）</div>
+      <div class="chips dark" id="fTargets">${TARGETS.map(t=>`<button type="button" class="chip ${f.targets.includes(t)?'on':''}" data-v="${t}">${t}</button>`).join('')}</div>
+
+      <div class="sec-title">需要老師配合的事項</div>
+      <textarea id="fNeeds" placeholder="例：導師 13:20 帶隊至禮堂，學生攜帶聯絡簿">${esc(f.needs)}</textarea>
+      <div class="hint">有填這一欄，週報上會標「需配合」</div>
+
+      <div class="row2" style="margin-top:20px">
+        <div><label class="fl">聯絡人</label><input type="text" id="fContact" value="${esc(f.contact)}" placeholder="例：學務處 訓育組"></div>
+        <div><label class="fl">行事備註（會進校網）</label><input type="text" id="fNote" value="${esc(f.note)}" placeholder="簡短說明"></div>
+      </div>
+
+      <div class="sec-title">附件</div>
+      <div class="drop" id="drop">⤒ 拖曳檔案到這裡，或點選上傳（存到雲端資料夾）<input type="file" id="fileInp" multiple hidden></div>
+      <div class="files" id="fileList"></div>
+
+      <div style="display:flex;gap:40px;flex-wrap:wrap;margin-top:24px">
+        <div><label class="fl">上校網行事曆</label>
+          <label class="switch"><input type="checkbox" id="fWeb" ${f.toWeb?'checked':''}><span class="sl"></span><span id="webTxt">${f.toWeb?'要，進入月匯入版':'不要，只在校內週報'}</span></label></div>
+        <div><label class="fl">狀態</label>
+          <div class="seg" id="fStatus">${STATUSES.map(s=>`<button type="button" class="${f.status===s?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+          <div class="hint">只有「已定案」會進週報和匯入檔</div></div>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn primary" id="saveBtn" style="padding:12px 34px;font-size:16px">儲存</button>
+        <button class="btn" id="resetBtn" style="padding:12px 24px">清空重填</button>
+        <span class="note">已定案的活動儲存後自動同步：Google 日曆、月匯入版、週報</span>
+      </div>
+    </div>
+  </div>`;
+  renderCal();
+  renderFiles();
+  bindForm();
+}
+function dateField(id, val){
+  return `<div class="dateinp"><input type="text" id="${id}" value="${esc(rocW(val))}" data-iso="${esc(val)}" placeholder="115/12/02"><button type="button" class="pick" data-for="${id}" title="選日期">📅</button><input type="date" id="${id}N" value="${esc(val)}" tabindex="-1"></div>`;
+}
+function setDateField(id, val){
+  const el = document.getElementById(id); if(!el) return;
+  el.value = rocW(val); el.dataset.iso = val || '';
+  document.getElementById(id+'N').value = val || '';
+}
+function readForm(){
+  const f = S.form; const $ = id => document.getElementById(id);
+  f.subject = $('fSubject').value.trim();
+  f.time = $('fTime').value.trim();
+  f.location = $('fLoc').value.trim();
+  f.needs = $('fNeeds').value.trim();
+  f.contact = $('fContact').value.trim();
+  f.note = $('fNote').value.trim();
+  f.toWeb = $('fWeb').checked;
+  f.startDate = $('fStart').dataset.iso || '';
+  f.endDate = $('fEnd').dataset.iso || '';
+  return f;
+}
+function bindForm(){
+  const $ = id => document.getElementById(id);
+  const f = S.form;
+  const chipSingle = (box, key, after) => box.addEventListener('click', e=>{
+    const b = e.target.closest('[data-v]'); if(!b) return;
+    f[key] = b.dataset.v; box.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); after&&after();
+  });
+  chipSingle($('fOffice'), 'office');
+  chipSingle($('fStatus'), 'status');
+  $('fPlaces').addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(b) $('fLoc').value = b.dataset.v; });
+  $('fTargets').addEventListener('click', e=>{
+    const b = e.target.closest('[data-v]'); if(!b) return;
+    const v = b.dataset.v; let t = new Set(f.targets);
+    if(t.has(v)) t.delete(v); else { t.add(v); if(v==='全校') t = new Set(['全校']); else t.delete('全校'); }
+    f.targets = [...t];
+    $('fTargets').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', t.has(x.dataset.v)));
+  });
+  $('fWeb').addEventListener('change', e=>{ $('webTxt').textContent = e.target.checked ? '要，進入月匯入版' : '不要，只在校內週報'; });
+  // date inputs
+  ['fStart','fEnd'].forEach(id=>{
+    const el = $(id), nat = $(id+'N');
+    el.addEventListener('change', ()=>{
+      const v = parseDateInput(el.value);
+      if(v===null){ toast('日期看不懂，請用 115/12/02 的格式'); setDateField(id, el.dataset.iso); return; }
+      setDateField(id, v); afterDate(id, v);
+    });
+    nat.addEventListener('change', ()=>{ setDateField(id, nat.value); afterDate(id, nat.value); });
+  });
+  document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click', ()=>{
+    const nat = $(b.dataset.for+'N');
+    try{ nat.showPicker(); }catch(e){ nat.style.pointerEvents='auto'; nat.focus(); nat.click(); }
+  }));
+  function afterDate(id, v){
+    if(id==='fStart' && v){
+      const end = $('fEnd').dataset.iso;
+      if(!end || end < v) setDateField('fEnd', v);
+      jumpCal(v);
+    }
+  }
+  // quick parse
+  const doQuick = ()=>{
+    const txt = $('qInput').value.trim(); if(!txt) return;
+    const r = parseQuick(txt);
+    readForm();
+    if(r.subject) f.subject = r.subject;
+    if(r.date){ f.startDate = r.date; f.endDate = r.date; }
+    if(r.time) f.time = r.time;
+    if(r.targets) f.targets = r.targets;
+    if(r.location) f.location = r.location;
+    if(r.office && !f.office) f.office = r.office;
+    if(r.date) { S.selDate = r.date; const d = pd(r.date); S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1); }
+    renderRegister();
+    const box = document.getElementById('qResult');
+    if(r.date || r.time){
+      box.innerHTML = `<div class="parse-ok">✓ 判讀結果：${r.date?rocW(r.date):''} ${r.time?esc(timeDisplay(r.time)):''}，已帶入下方${r.date?'日期':''}${r.date&&r.time?'與':''}${r.time?'時間':''}${r.date?'，月曆也跳到這一天':''}</div>`;
+    } else box.innerHTML = `<div class="parse-bad">沒有找到日期或時間，已把文字放進主旨。可以寫「12/2 下午1:30」或「下週三 13:30」。</div>`;
+    document.getElementById('qInput').value = txt;
+  };
+  $('qBtn').onclick = doQuick;
+  $('qInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); doQuick(); }});
+  $('noticeBtn').onclick = openNotice;
+  // files
+  const drop = $('drop'), inp = $('fileInp');
+  drop.onclick = ()=>inp.click();
+  inp.onchange = ()=>{ addFiles(inp.files); inp.value=''; };
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
+  drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+  $('saveBtn').onclick = submitForm;
+  $('resetBtn').onclick = async ()=>{ if(await confirmBox('要清空目前填的內容嗎？','清空')){ S.form = blankForm(S.selDate); S.editingId=null; S.newFiles=[]; renderRegister(); } };
+  const se = $('stopEdit'); if(se) se.onclick = ()=>{ S.editingId=null; S.form = blankForm(S.selDate); S.newFiles=[]; renderRegister(); };
+}
+function addFiles(list){
+  [...list].forEach(fl=>{
+    if(fl.size > 20*1024*1024){ toast(`「${esc(fl.name)}」超過 20MB，請改放雲端硬碟後把連結寫在備註`); return; }
+    S.newFiles.push(fl);
+  });
+  renderFiles();
+}
+function renderFiles(){
+  const box = document.getElementById('fileList'); if(!box) return;
+  const ex = S.form.attachments || [];
+  box.innerHTML = ex.map((a,i)=>`<div class="file">📎 <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a><button data-ex="${i}" title="移除">✕</button></div>`).join('') +
+    S.newFiles.map((fl,i)=>`<div class="file">📄 ${esc(fl.name)} <span class="hint" style="margin:0">（儲存時上傳）</span><button data-nf="${i}" title="移除">✕</button></div>`).join('');
+  box.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{ S.form.attachments.splice(+b.dataset.ex,1); renderFiles(); });
+  box.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{ S.newFiles.splice(+b.dataset.nf,1); renderFiles(); });
+}
+function fileToB64(fl){
+  return new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(fl); });
+}
+async function submitForm(){
+  const f = readForm();
+  const errs = [];
+  if(!f.office) errs.push('處室');
+  if(!f.subject) errs.push('主旨');
+  if(!f.startDate) errs.push('起始日期');
+  if(errs.length){ toast('請填寫：' + errs.join('、')); return; }
+  if(f.endDate && f.endDate < f.startDate){ toast('截止日期不能早於起始日期'); return; }
+  // 撞期提醒
+  const same = eventsOn(f.startDate).filter(e=>e.id!==S.editingId && e.office!==f.office && f.location && e.location===f.location && timeKey(e.time)===timeKey(f.time));
+  if(same.length && !(await confirmBox(`同一天同一時間「${esc(f.location)}」已經有：<br><b>${same.map(e=>esc(e.subject)).join('、')}</b><br>還是要儲存嗎？`,'仍要儲存'))) return;
+  const old = S.editingId ? S.events.find(e=>e.id===S.editingId) : null;
+  if(old && old.webImportedAt && (old.startDate!==f.startDate || old.subject!==f.subject)){
+    if(!(await confirmBox('這筆已匯入校網。改日期或主旨後，舊的那筆會列入「需到系統刪除」清單，請文書到系統刪除。確定要儲存嗎？','確定儲存'))) return;
+  }
+  const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = S.newFiles.length ? '上傳附件中…' : '儲存中…';
+  try{
+    const files = [];
+    for(const fl of S.newFiles) files.push({name:fl.name, mimeType: fl.type||'application/octet-stream', data: await fileToB64(fl)});
+    const ev = Object.assign({}, f, {id:S.editingId||'', endDate: f.endDate||f.startDate, targets: f.targets.join(','), attachments: JSON.stringify(f.attachments||[])});
+    const r = await api('save', {event: ev, files});
+    await refresh();
+    const id = r.event && r.event.id;
+    S.selDate = f.startDate;
+    S.form = blankForm(f.startDate); S.editingId = null; S.newFiles = [];
+    renderRegister();
+    let msg = r.unchanged ? '沒有變更' : `已儲存「${esc(f.subject)}」 <a href="#/event/${esc(id)}">查看活動 →</a>`;
+    if(r.warning) msg += `<br>⚠️ ${esc(r.warning)}`;
+    toast(msg, 6000);
+  }catch(e){
+    toast('儲存失敗：' + esc(e.message), 6000);
+    btn.disabled = false; btn.textContent = '儲存';
+  }
+}
+function openNotice(){
+  modal(`<h3>貼上通知文字，自動帶入</h3>
+    <textarea id="ntText" style="min-height:220px" placeholder="把公文、LINE 通知或會議紀錄整段貼在這裡。&#10;例：&#10;主旨：辦理「四年級交通安全宣導」活動，請查照。&#10;時間：115年12月2日（三）下午1時30分至2時20分&#10;地點：禮堂&#10;對象：四年級學生及導師&#10;請導師13:20帶隊至禮堂，學生攜帶聯絡簿。&#10;聯絡人：學務處 訓育組"></textarea>
+    <div class="hint">用規則找出「主旨、時間、地點、對象、聯絡人、請老師配合」等字樣，帶入後請再檢查一次。（目前不是 AI 判讀，不需要任何金鑰）</div>
+    <div class="acts"><button class="btn" data-x>取消</button><button class="btn primary" data-ok>帶入表單</button></div>`,
+  (m, close)=>{
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = ()=>{
+      const txt = m.querySelector('#ntText').value.trim(); if(!txt) return;
+      const r = parseNotice(txt);
+      readForm();
+      const f = S.form;
+      ['subject','time','location','contact','needs','office'].forEach(k=>{ if(r[k]) f[k] = r[k]; });
+      if(r.targets) f.targets = r.targets;
+      if(r.startDate){ f.startDate = r.startDate; f.endDate = r.startDate; S.selDate = r.startDate; const d = pd(r.startDate); S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1); }
+      close(); renderRegister();
+      const got = Object.keys(r).map(k=>({subject:'主旨',startDate:'日期',time:'時間',location:'地點',targets:'對象',contact:'聯絡人',needs:'配合事項',office:'處室'}[k])).filter(Boolean);
+      document.getElementById('qResult').innerHTML = got.length ? `<div class="parse-ok">✓ 已帶入：${got.join('、')}。請再檢查一次再儲存。</div>` : `<div class="parse-bad">沒有找到可以帶入的欄位，請手動填寫。</div>`;
+    };
+    setTimeout(()=>m.querySelector('#ntText').focus(),50);
+  });
+}
+function jumpCal(dateStr){
+  S.selDate = dateStr; const d = pd(dateStr); S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1); renderCal();
+}
+function renderCal(){
+  const box = document.getElementById('calCard'); if(!box) return;
+  const m0 = S.calMonth, y = m0.getFullYear(), mo = m0.getMonth();
+  const start = addDays(m0, -m0.getDay());
+  const list = visibleEvents();
+  const tdy = iso(today());
+  let cells = '';
+  for(let i=0;i<42;i++){
+    const d = addDays(start, i), ds = iso(d);
+    if(i>=35 && d.getMonth()!==mo) break;
+    const evs = eventsOn(ds, list);
+    const offs = [...new Set(evs.map(e=>e.office))].slice(0,4);
+    const cls = [d.getMonth()!==mo?'other':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', ds===S.selDate?'sel':'', ds===tdy?'today':''].join(' ');
+    cells += `<button class="${cls}" data-d="${ds}" title="${evs.length?evs.length+' 筆':''}"><span>${d.getDate()}</span><span class="dots">${offs.map(o=>`<i style="background:${(OFF[o]||{}).color||'#999'}"></i>`).join('')}</span></button>`;
+  }
+  const dayEv = eventsOn(S.selDate, list);
+  const pend = S.events.filter(e=>e.pendingDelete);
+  const toImport = finalEvents().filter(e=>isTrue(e.toWeb) && !e.webImportedAt);
+  box.innerHTML = `
+    <div class="cal-head"><button class="iconbtn" id="cPrev" aria-label="上個月">‹</button><h2>${y-1911} 年 ${mo+1} 月</h2><button class="iconbtn" id="cNext" aria-label="下個月">›</button></div>
+    <div class="legend">${OFFICES.map(o=>`<span><i class="dot" style="background:${o.color}"></i>${o.short}</span>`).join('')}</div>
+    <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
+    <div class="daylist">
+      <h3>${mdW(S.selDate)} 已登錄 ${dayEv.length} 筆</h3>
+      <div class="hint" style="margin-top:2px">新增前先看一下，避免撞期</div>
+      ${dayEv.map(e=>{ const o = OFF[e.office]||{}; return `<button class="ditem" data-id="${e.id}"><span class="otag" style="background:${o.bg};color:${o.head}">${o.short||''}</span><span class="t">${esc(e.time||'全天')}</span><span>${esc(e.subject)}</span>${e.status!=='已定案'?`<span class="tag st" style="margin-left:auto">${e.status}</span>`:''}</button>`; }).join('')}
+    </div>
+    <div class="side-box">
+      <h3>校網月匯入版</h3>
+      <div class="hint" style="margin-top:0">${y-1911} 年 ${mo+1} 月已定案、要上校網的活動。尚未匯入：${toImport.filter(e=>pd(e.startDate).getMonth()===mo && pd(e.startDate).getFullYear()===y).length} 筆</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="csvBtn">下載本月匯入檔（CSV）</button><button class="btn sm" id="markBtn">本月全部標為已匯入</button></div>
+    </div>
+    ${pend.length ? `<div class="side-box"><h3>⚠️ 需到系統刪除（${pend.length}）</h3><div class="hint" style="margin-top:0">已匯入校網後又改日期、主旨或取消的活動，請文書到校務行政系統刪除舊的那筆。</div>
+      ${pend.map(e=>`<div class="del-item">舊資料：<b>${esc(e.pendingDelete)}</b><div style="display:flex;gap:8px;margin-top:6px"><a class="btn sm" href="#/event/${e.id}">查看</a><button class="btn sm" data-clr="${e.id}">已刪除</button></div></div>`).join('')}</div>` : ''}
+  `;
+  box.querySelector('#cPrev').onclick = ()=>{ S.calMonth = new Date(y, mo-1, 1); renderCal(); };
+  box.querySelector('#cNext').onclick = ()=>{ S.calMonth = new Date(y, mo+1, 1); renderCal(); };
+  box.querySelectorAll('.cal [data-d]').forEach(b=>b.onclick = ()=>{
+    S.selDate = b.dataset.d;
+    if(pd(S.selDate).getMonth()!==mo) S.calMonth = new Date(pd(S.selDate).getFullYear(), pd(S.selDate).getMonth(), 1);
+    if(!S.editingId){ readForm(); S.form.startDate = S.selDate; if(!S.form.endDate || S.form.endDate < S.selDate) S.form.endDate = S.selDate; setDateField('fStart', S.form.startDate); setDateField('fEnd', S.form.endDate); }
+    renderCal();
+  });
+  box.querySelectorAll('.ditem').forEach(b=>b.onclick = ()=>{ location.hash = '#/event/'+b.dataset.id; });
+  box.querySelector('#csvBtn').onclick = ()=>downloadCsv(y, mo);
+  box.querySelector('#markBtn').onclick = async ()=>{
+    const ids = toImport.filter(e=>pd(e.startDate).getMonth()===mo && pd(e.startDate).getFullYear()===y).map(e=>e.id);
+    if(!ids.length){ toast('這個月沒有待匯入的活動'); return; }
+    if(!(await confirmBox(`把 ${ids.length} 筆活動標為「已匯入校網」？請在校務行政系統匯入完成後再按。`,'標為已匯入'))) return;
+    try{ await api('markImported', {ids}); await refresh(); renderCal(); toast('已標記'); }catch(e){ toast('失敗：'+esc(e.message)); }
+  };
+  box.querySelectorAll('[data-clr]').forEach(b=>b.onclick = async ()=>{
+    try{ await api('clearPendingDelete', {id:b.dataset.clr}); await refresh(); renderCal(); toast('已從清單移除'); }catch(e){ toast('失敗：'+esc(e.message)); }
+  });
+}
+function downloadCsv(y, mo){
+  const rows = finalEvents().filter(e=>isTrue(e.toWeb) && pd(e.startDate).getFullYear()===y && pd(e.startDate).getMonth()===mo)
+    .sort((a,b)=>(a.startDate+timeKey(a.time)).localeCompare(b.startDate+timeKey(b.time)));
+  if(!rows.length){ toast('這個月沒有要上校網的已定案活動'); return; }
+  const head = ['起始日期','截止日期','時間','處室','主旨','地點','對象','備註','聯絡人','是否已匯入'];
+  const q = v => `"${String(v==null?'':v).replace(/"/g,'""')}"`;
+  const lines = [head.map(q).join(',')].concat(rows.map(e=>[roc(e.startDate), roc(e.endDate), e.time, e.office, e.subject, e.location, targetText(e.targets), e.note, e.contact, e.webImportedAt?'已匯入':'未匯入'].map(q).join(',')));
+  const blob = new Blob(['﻿'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `校網行事曆匯入_${y-1911}年${mo+1}月.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ============================================================
+   週報頁
+   ============================================================ */
+function defaultWeek(){ const t = today(); const w = t.getDay(); return iso(mondayOf(w===0||w>=5 ? addDays(t,7) : t)); }
+function renderWeek(arg){
+  if(arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)) S.weekStart = iso(mondayOf(pd(arg)));
+  if(!S.weekStart) S.weekStart = defaultWeek();
+  const ws = S.weekStart, days = [0,1,2,3,4].map(i=>iso(addDays(pd(ws), i)));
+  const thisMon = iso(mondayOf(today())), nextMon = iso(addDays(mondayOf(today()),7));
+  const lbl = ws===nextMon ? '下週預告' : ws===thisMon ? '本週' : '週報';
+  const cutoff = new Date(addDays(pd(ws), -C.PUBLISH_DAYS_BEFORE)); cutoff.setHours(C.PUBLISH_HOUR,0,0,0);
+  const cutoffStr = `${iso(cutoff)} ${pad(C.PUBLISH_HOUR)}:00:00`;
+  const verOk = e => {
+    if(S.wkVer==='全部對象') return true;
+    const t = splitList(e.targets);
+    if(!t.length || t.includes('全校')) return true;
+    if(S.wkVer==='導師版') return t.includes('導師') || t.some(x=>GRADES.includes(x));
+    if(S.wkVer==='科任版') return t.includes('科任');
+    return true;
+  };
+  const list = finalEvents().filter(verOk);
+  const cols = OFFICES.slice(1).filter(o=>S.wkOffice==='全部' || S.wkOffice===o.name);
+  const item = e => {
+    const multi = e.endDate && e.endDate!==e.startDate;
+    const tm = e.time || (multi ? `${md(e.startDate)}–${md(e.endDate)}` : '全天');
+    return `<button class="wev" data-id="${e.id}"><div class="tm">${esc(tm)}</div><div class="sj">${esc(e.subject)}${e.location?`（${esc(e.location)}）`:''}</div>
+      ${e.needs?'<span class="tag need">需配合</span> ':''}${(e.finalizedAt||'') > cutoffStr ? '<span class="tag new">新增</span>':''}</button>`;
+  };
+  const anyEv = days.some(d=>eventsOn(d, list).length);
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <div id="weekCapture">
+    <div class="wk-top">
+      <button class="iconbtn" id="wPrev" aria-label="上一週" data-noexp>‹</button>
+      <div><div class="lbl">${lbl}｜${esc(C.SCHOOL)} 行政週報</div><h2>${rocW(days[0])} – ${mdW(days[4])}</h2></div>
+      <button class="iconbtn" id="wNext" aria-label="下一週" data-noexp>›</button>
+      <div class="acts" data-noexp><button class="btn primary" id="dlWeek">⤓ 下載週報圖</button><button class="btn" id="cpWeek">複製週報連結</button></div>
+    </div>
+    <div class="card filters" data-noexp>
+      <span class="fl2">處室</span>
+      <div class="chips" id="wOff">${['全部',...OFFICES.slice(1).map(o=>o.name)].map(o=>`<button class="chip ${S.wkOffice===o?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>
+      <span class="fl2" style="margin-left:12px">版本</span>
+      <div class="chips" id="wVer">${['全部對象','導師版','科任版'].map(o=>`<button class="chip ${S.wkVer===o?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>
+      <div class="legend2"><span class="tag need">需配合</span>老師要動手 <span class="tag new">新增</span>發布後才加入</div>
+    </div>
+    <div class="wk-wrap">
+      <table class="wk">
+        <thead><tr><th class="d">日期</th>${cols.map(o=>`<th style="background:${o.bg}">${o.name}</th>`).join('')}</tr></thead>
+        <tbody>${days.map(d=>{
+          const evs = eventsOn(d, list);
+          const big = evs.filter(e=>e.office==='學校重大行事曆');
+          return `<tr><td class="d"><div class="dlabel">${mdW(d)}</div>${big.map(e=>`<button class="big-ev" data-id="${e.id}" style="background:${OFF['學校重大行事曆'].bg}">全校｜${esc(e.time?e.time+' ':'')}${esc(e.subject)}</button>`).join('')}</td>
+            ${cols.map(o=>`<td>${evs.filter(e=>e.office===o.name).map(item).join('')}</td>`).join('')}</tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    ${anyEv?'':'<div class="empty-week">這一週還沒有已定案的活動</div>'}
+    <div class="wk-foot">只顯示「已定案」的活動。「新增」＝在週報發布時間（${roc(iso(cutoff))}（${WD[cutoff.getDay()]}）${pad(C.PUBLISH_HOUR)}:00）之後才定案。點任何一則可看活動詳細與附件。</div>
+  </div>`;
+  const go = n => { location.hash = '#/week/' + iso(addDays(pd(ws), n)); };
+  document.getElementById('wPrev').onclick = ()=>go(-7);
+  document.getElementById('wNext').onclick = ()=>go(7);
+  document.getElementById('wOff').onclick = e=>{ const b = e.target.closest('[data-v]'); if(b){ S.wkOffice = b.dataset.v; renderWeek(); } };
+  document.getElementById('wVer').onclick = e=>{ const b = e.target.closest('[data-v]'); if(b){ S.wkVer = b.dataset.v; renderWeek(); } };
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick = ()=>{ location.hash = '#/event/'+b.dataset.id; });
+  document.getElementById('cpWeek').onclick = ()=>copyText(baseUrl()+'#/week/'+ws, '已複製週報連結');
+  document.getElementById('dlWeek').onclick = async ()=>{
+    const el = document.getElementById('weekCapture');
+    await snap(el, `週報_${roc(days[0]).replace(/\//g,'')}-${md(days[4]).replace('/','')}${S.wkVer==='全部對象'?'':'_'+S.wkVer}.png`, clone=>{
+      const c = clone.querySelector('#weekCapture'); c.classList.add('exporting');
+      c.querySelectorAll('[data-noexp]').forEach(x=>x.remove());
+    });
+  };
+}
+const baseUrl = () => location.href.split('#')[0];
+function copyText(t, msg){
+  const ok = ()=>toast(msg);
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, ()=>fallback());
+  else fallback();
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ prompt('請複製這個連結：', t); } ta.remove(); }
+}
+async function snap(el, filename, onclone){
+  if(!window.html2canvas){ toast('下載元件沒有載入，請確認網路連線'); return; }
+  toast('產生圖片中…', 2000);
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await html2canvas(el, {scale:2, backgroundColor:'#f5f4f1', useCORS:true, windowWidth:1400, onclone: doc=>onclone && onclone(doc)});
+    const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
+    const a = document.createElement('a'); a.download = filename; a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    toast('已下載：'+esc(filename));
+  }catch(e){ toast('產生圖片失敗：'+esc(e.message)); }
+}
+
+/* ============================================================
+   活動詳細頁
+   ============================================================ */
+function cardHTML(e, cls){
+  const o = OFF[e.office] || OFFICES[2];
+  const d = pd(e.startDate);
+  const multi = e.endDate && e.endDate!==e.startDate;
+  const tgt = targetText(e.targets);
+  return `
+    <div class="hd" style="background:${o.head}"><b>${esc(e.office)}</b><small>${e.status==='已取消'?'已取消':'活動通知'}</small></div>
+    <div class="bd">
+      <h1>${e.status==='已取消'?'<s>':''}${esc(e.subject)}${e.status==='已取消'?'</s>':''}</h1>
+      <div class="datebox">
+        <div class="sq" style="background:${o.bg}"><div class="m">${d.getMonth()+1} 月</div><div class="d">${pad(d.getDate())}</div></div>
+        <div><div class="wd">星期${WD[d.getDay()]}${multi?` 至 ${md(e.endDate)}（${WD[pd(e.endDate).getDay()]}）`:''}</div><div class="tm">${esc(timeDisplay(e.time))}</div></div>
+      </div>
+      <div class="kv">
+        ${e.location?`<div class="k">地點</div><div>${esc(e.location)}</div>`:''}
+        ${tgt?`<div class="k">對象</div><div>${esc(tgt)}</div>`:''}
+        ${e.needs?`<div class="needrow"><div class="k">請配合</div><div>${esc(e.needs)}</div></div>`:''}
+        ${e.note && cls!=='poster'?`<div class="k">備註</div><div>${esc(e.note)}</div>`:''}
+        ${e.contact?`<div class="k">聯絡人</div><div>${esc(e.contact)}</div>`:''}
+      </div>
+    </div>`;
+}
+function renderEvent(id){
+  const app = document.getElementById('app');
+  const e = id && S.events.find(x=>x.id===id);
+  if(!e){
+    const upcoming = visibleEvents().filter(x=>x.endDate>=iso(today())).sort((a,b)=>(a.startDate+timeKey(a.time)).localeCompare(b.startDate+timeKey(b.time))).slice(0,12);
+    app.innerHTML = `<div class="card"><h2 style="margin-top:0">${id?'找不到這個活動（可能已刪除，或尚未定案需要行政登入）':'選一個活動來看詳細'}</h2>
+      <div class="hint" style="font-size:14px">最近的活動：</div>
+      ${upcoming.map(x=>{ const o = OFF[x.office]||{}; return `<button class="ditem" data-id="${x.id}"><span class="otag" style="background:${o.bg};color:${o.head}">${o.short||''}</span><span class="t">${mdW(x.startDate)} ${esc(x.time||'')}</span><span>${esc(x.subject)}</span></button>`; }).join('') || '<p class="hint">目前沒有活動</p>'}</div>`;
+    app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ location.hash='#/event/'+b.dataset.id; });
+    return;
+  }
+  S.lastEventId = id; save('cal_last_event', id);
+  const files = att(e);
+  const logs = S.logs.filter(l=>l.eventId===id).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+  const advance = e.finalizedAt ? Math.round((pd(e.startDate) - pd(String(e.finalizedAt).slice(0,10)))/86400000) : null;
+  const webTxt = !isTrue(e.toWeb) ? ['不上校網',''] : e.webImportedAt ? [`已匯入 ${md(String(e.webImportedAt).slice(0,10))}`,'ok'] : [e.status==='已定案'?'待匯入':'定案後匯入',''];
+  const calTxt = e.calendarSyncedAt ? ['已同步','ok'] : e.status==='已定案' ? ['未同步（請看設定）',''] : ['定案後同步',''];
+  const wkLink = `#/week/${iso(mondayOf(pd(e.startDate)))}`;
+  app.innerHTML = `
+  <div class="crumb"><a href="${wkLink}">週報</a> › ${esc(e.subject)}</div>
+  <div class="det">
+    <div>
+      <div class="evcard" id="evCard">
+        ${cardHTML(e)}
+        <div class="ft"><span>${esc(C.SCHOOL)} 行政行事曆</span><span>附件 ${files.length} 份</span></div>
+      </div>
+      <div class="det-acts">
+        <button class="btn primary" id="dlCard">⤓ 下載圖卡</button>
+        <button class="btn" id="cpLink">複製活動連結</button>
+        <button class="btn" id="openAtt" ${files.length?'':'disabled'}>開啟附件</button>
+      </div>
+      <div class="att-list hidden" id="attList">${files.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.name)}</a>`).join('')}</div>
+    </div>
+    ${S.user ? `
+    <div class="card admin">
+      <h2>管理資訊 <small>只有行政登入時看得到</small></h2>
+      <div class="stats">
+        <div class="stat"><div class="k">狀態</div><div class="v" style="${e.status==='已取消'?'color:var(--danger)':''}">${esc(e.status)}</div></div>
+        <div class="stat"><div class="k">校網行事曆</div><div class="v ${webTxt[1]}">${webTxt[0]}</div></div>
+        <div class="stat"><div class="k">Google 日曆</div><div class="v ${calTxt[1]}">${calTxt[0]}</div></div>
+        <div class="stat wide"><div class="k">提前公告</div><div class="v">${advance==null?'尚未定案':advance+' 天'}</div></div>
+      </div>
+      <h3 style="margin:28px 0 0;font-size:17px">異動紀錄</h3>
+      <div class="logs">${logs.length ? logs.map(l=>`<div class="log"><span class="tm">${esc(String(l.time).slice(5,16).replace('-','/'))}</span><span class="u">${esc(l.user)}</span><span class="tx">${esc(l.text)}</span></div>`).join('') : '<div class="log"><span class="tx hint">沒有紀錄</span></div>'}</div>
+      ${e.pendingDelete?`<div class="notice red">⚠️ 舊資料「${esc(e.pendingDelete)}」已匯入校網，需要文書到校務行政系統刪除。<button class="btn sm" id="clrPend" style="margin-left:8px">已刪除</button></div>`:''}
+      ${e.webImportedAt?`<div class="notice">這筆已匯入校網。若要改日期或主旨，儲存後會自動列入「需到系統刪除」清單，請文書刪除舊的那筆。</div>`:''}
+      ${e.status!=='已取消' ? `<div class="det-acts" style="margin-top:22px">
+        <button class="btn dark" id="editEv" style="padding:12px 30px">編輯這個活動</button>
+        <button class="btn danger" id="cancelEv" style="padding:12px 30px">取消這個活動</button>
+        ${isTrue(e.toWeb) && e.status==='已定案' && !e.webImportedAt ? '<button class="btn" id="markEv">標記已匯入校網</button>':''}
+      </div>` : ''}
+    </div>` : `<div class="card"><h2 style="margin-top:0;font-size:19px">${esc(e.office)} 活動</h2><p>${esc(dateRangeText(e))}　${esc(timeDisplay(e.time))}</p><p class="hint">行政人員登入後可以看到狀態、異動紀錄與編輯功能。</p><button class="btn" id="lgHere">行政登入</button></div>`}
+  </div>`;
+  const $ = x => document.getElementById(x);
+  $('cpLink').onclick = ()=>copyText(baseUrl()+'#/event/'+id, '已複製活動連結');
+  $('openAtt').onclick = ()=>{ if(files.length===1) window.open(files[0].url, '_blank', 'noopener'); else $('attList').classList.toggle('hidden'); };
+  $('dlCard').onclick = ()=>downloadPoster(e);
+  if($('lgHere')) $('lgHere').onclick = ()=>openLogin();
+  if($('editEv')) $('editEv').onclick = ()=>{
+    S.editingId = e.id;
+    S.form = {id:e.id, office:e.office, subject:e.subject, startDate:e.startDate, endDate:e.endDate||e.startDate, time:e.time||'', location:e.location||'', targets:splitList(e.targets), needs:e.needs||'', contact:e.contact||'', note:e.note||'', attachments:att(e), toWeb:isTrue(e.toWeb), status:e.status};
+    S.newFiles = []; S.selDate = e.startDate; S.calMonth = null;
+    location.hash = '#/register';
+  };
+  if($('cancelEv')) $('cancelEv').onclick = async ()=>{
+    if(!(await confirmBox(`確定要取消「${esc(e.subject)}」嗎？<br>活動會從週報與 Google 日曆移除，但資料與紀錄會保留在試算表。`,'取消活動',true))) return;
+    try{ await api('cancel', {id:e.id}); await refresh(); renderEvent(id); toast('已取消活動'); }catch(x){ toast('失敗：'+esc(x.message)); }
+  };
+  if($('markEv')) $('markEv').onclick = async ()=>{ try{ await api('markImported', {ids:[e.id]}); await refresh(); renderEvent(id); toast('已標記為已匯入校網'); }catch(x){ toast('失敗：'+esc(x.message)); } };
+  if($('clrPend')) $('clrPend').onclick = async ()=>{ try{ await api('clearPendingDelete', {id:e.id}); await refresh(); renderEvent(id); }catch(x){ toast('失敗：'+esc(x.message)); } };
+}
+async function downloadPoster(e){
+  const host = document.getElementById('posterHost');
+  const upd = e.updatedAt ? `${roc(String(e.updatedAt).slice(0,10))} ${String(e.updatedAt).slice(11,16)}` : '';
+  host.innerHTML = `<div class="poster" id="posterEl">${cardHTML(e,'poster')}
+    <div class="ft"><div><b>${esc(C.SCHOOL)} 行政行事曆</b><div>資料更新：${esc(upd)}</div><div>掃描右方 QR code 看詳細內容與附件</div></div><div class="qr" id="qrBox"></div></div></div>`;
+  const url = baseUrl() + '#/event/' + e.id;
+  if(window.QRCode) new QRCode(document.getElementById('qrBox'), {text:url, width:130, height:130, correctLevel: QRCode.CorrectLevel.M});
+  else document.getElementById('qrBox').textContent = 'QR code 元件未載入';
+  await new Promise(r=>setTimeout(r, 120));
+  await snap(document.getElementById('posterEl'), `活動圖卡_${roc(e.startDate).replace(/\//g,'')}_${e.subject.slice(0,20)}.png`);
+  host.innerHTML = '';
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(DEMO) document.getElementById('demoBar').classList.remove('hidden');
+  document.getElementById('brand').innerHTML = `${esc(C.SCHOOL)}<span>|</span>行政行事曆入口`;
+  document.title = `${C.SCHOOL}｜行政行事曆入口`;
+  document.getElementById('whoBtn').onclick = ()=>openLogin();
+  renderWho();
+  document.getElementById('app').innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">讀取中…</div>';
+  await refresh();
+  window.addEventListener('hashchange', route);
+  route();
+}
+boot();
+})();
+</script>
+</body>
+</html>
