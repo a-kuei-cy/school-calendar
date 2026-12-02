@@ -71,6 +71,7 @@ main{max-width:1400px;margin:0 auto;padding:24px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 18px;font-size:15px}
 .chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip:disabled{opacity:.35;cursor:not-allowed}
 .chips.dark .chip.on{background:var(--head);border-color:var(--head)}
 .chip.mini{padding:4px 14px;font-size:13px;background:#f1efeb;border-color:#e7e4de}
 input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;background:#fff;outline:none}
@@ -402,7 +403,7 @@ function confirmBox(msg, okText='確定', danger=false){
    後端：正式模式呼叫 Google Apps Script；示範模式用瀏覽器儲存
    ============================================================ */
 async function api(action, payload={}){
-  const body = Object.assign({action, key:(S.user&&S.user.key)||'', user:(S.user&&S.user.name)||''}, payload);
+  const body = Object.assign({action, office:(S.user&&S.user.office)||'', key:(S.user&&S.user.key)||'', user:(S.user&&S.user.name)||''}, payload);
   if(DEMO) return localApi(body);
   const res = await fetch(C.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
   let data;
@@ -446,19 +447,37 @@ function demoSeed(){
 function localDB(){ let db = load('cal_demo_db', null); if(!db){ db = demoSeed(); save('cal_demo_db', db); } return db; }
 async function localApi(b){
   const db = localDB();
-  const log = (id, text) => db.logs.push({time:nowStr(), eventId:id, user:shortUser(b.user), text});
+  const log = (id, text) => db.logs.push({time:nowStr(), eventId:id, user:userLabel(b), text});
+  const who = b.office==='管理者' ? {role:'admin', office:'管理者'} : (b.office && b.key ? {role:'office', office:b.office} : null);
+  const own = ev => { if(who && who.role!=='admin' && ev.office!==who.office) throw new Error(`只能登錄或修改「${who.office}」自己的活動`); };
+  if(b.action!=='list' && !who) throw new Error('請先登入');
+  db.pw = db.pw || {};
   const done = r => { save('cal_demo_db', db); return Object.assign({ok:true}, r||{}); };
   switch(b.action){
-    case 'login': return {ok:true};
+    case 'login': return {ok:true, role:who.role, office:who.office};
+    case 'pwStatus': if(who.role!=='admin') throw new Error('只有管理者可以設定密碼'); return {ok:true, offices:LOGIN_OFFICES.map(o=>({office:o, isSet:!!db.pw[o]}))};
+    case 'setPasswords': {
+      if(who.role!=='admin') throw new Error('只有管理者可以設定密碼');
+      const changed = Object.keys(b.passwords||{}).filter(o=>String(b.passwords[o]||'').trim());
+      changed.forEach(o=>{ if(b.passwords[o].trim().length<4) throw new Error(o+' 的密碼至少要 4 個字'); db.pw[o] = '已設定'; });
+      return done({changed});
+    }
+    case 'delete': {
+      const i = db.events.findIndex(x=>x.id===b.id); if(i<0) throw new Error('找不到活動');
+      const ex = db.events[i]; own(ex);
+      if(ex.webImportedAt) throw new Error('這筆已匯入校網，請改用「取消這個活動」，才會列入需到系統刪除清單');
+      db.events.splice(i,1); log(ex.id, `刪除活動：${roc(ex.startDate)} ${ex.subject}`); return done();
+    }
     case 'list': return {ok:true, events:db.events, logs:db.logs};
     case 'save': {
       const n = b.event; const now = nowStr();
       let ex = db.events.find(x=>x.id===n.id);
+      if(ex) own(ex); own(n);
       const files = (b.files||[]).map(f=>({name:f.name, url: f.data.length < 1400000 ? `data:${f.mimeType};base64,${f.data}` : '#'}));
       n.attachments = JSON.stringify(att(n).concat(files));
       if(!ex){
         n.id = 'e' + Date.now().toString(36);
-        Object.assign(n, {createdAt:now, createdBy:shortUser(b.user), updatedAt:now, updatedBy:shortUser(b.user), finalizedAt: n.status==='已定案'?now:'', webImportedAt:'', calendarEventId: n.status==='已定案'?'demo':'', calendarSyncedAt: n.status==='已定案'?now:'', pendingDelete:''});
+        Object.assign(n, {createdAt:now, createdBy:userLabel(b), updatedAt:now, updatedBy:userLabel(b), finalizedAt: n.status==='已定案'?now:'', webImportedAt:'', calendarEventId: n.status==='已定案'?'demo':'', calendarSyncedAt: n.status==='已定案'?now:'', pendingDelete:''});
         db.events.push(n); log(n.id, `建立活動（${n.status}）`);
         return done({event:n});
       }
@@ -467,7 +486,7 @@ async function localApi(b){
       const dateOrSubj = ['startDate','endDate','subject'].some(k=>String(ex[k]||'')!==String(n[k]||''));
       const old = Object.assign({}, ex);
       Object.keys(LABELS).forEach(k=>{ ex[k] = n[k]; });
-      ex.updatedAt = now; ex.updatedBy = shortUser(b.user);
+      ex.updatedAt = now; ex.updatedBy = userLabel(b);
       if(ex.status==='已定案' && old.status!=='已定案') ex.finalizedAt = now;
       if(old.webImportedAt && dateOrSubj){ ex.pendingDelete = `${roc(old.startDate)} ${old.subject}`; ex.webImportedAt=''; }
       if(ex.status==='已定案'){ ex.calendarEventId='demo'; ex.calendarSyncedAt=now; } else { ex.calendarEventId=''; ex.calendarSyncedAt=''; }
@@ -477,7 +496,8 @@ async function localApi(b){
     }
     case 'cancel': {
       const ex = db.events.find(x=>x.id===b.id); if(!ex) throw new Error('找不到活動');
-      const old = ex.status; ex.status='已取消'; ex.updatedAt=nowStr(); ex.updatedBy=shortUser(b.user); ex.calendarEventId=''; ex.calendarSyncedAt='';
+      own(ex);
+      const old = ex.status; ex.status='已取消'; ex.updatedAt=nowStr(); ex.updatedBy=userLabel(b); ex.calendarEventId=''; ex.calendarSyncedAt='';
       if(ex.webImportedAt){ ex.pendingDelete = `${roc(ex.startDate)} ${ex.subject}`; ex.webImportedAt=''; }
       log(ex.id, `狀態：${old} → 已取消`); return done({event:ex});
     }
@@ -505,7 +525,15 @@ function diff(o, n){
   });
   return out;
 }
-const shortUser = u => { u = String(u||'').trim(); const p = u.split(/\s+/); return p[p.length-1] || u || '未具名'; };
+const LOGIN_OFFICES = ['教務處','學務處','總務處','輔導室'];
+function userLabel(b){
+  const office = b.office||'', name = String(b.user||'').trim();
+  if(!name) return office || '未具名';
+  if(office==='管理者') return name + '（管理者）';
+  return name.includes(office) ? name : office + ' ' + name;
+}
+const isAdmin = () => !!(S.user && S.user.role==='admin');
+const canEdit = e => !!(S.user && (S.user.role==='admin' || e.office===S.user.office));
 
 async function refresh(){
   try{
@@ -648,35 +676,66 @@ function route(){
 
 function renderWho(){
   const b = document.getElementById('whoBtn');
-  b.textContent = S.user ? `登入者：${S.user.name}` : '行政登入';
+  b.textContent = S.user ? `登入者：${S.user.role==='admin' ? '管理者' : S.user.office}${S.user.name && S.user.role!=='admin' && S.user.name!==S.user.office ? ' ' + S.user.name.replace(S.user.office,'').trim() : ''}` : '行政登入';
 }
 function openLogin(after){
+  const cur = S.user || {};
   modal(`<h3>行政登入</h3>
-    <label class="fl">處室／組別（會記在異動紀錄）</label>
-    <input type="text" id="lgName" placeholder="例：學務處 訓育組" value="${esc(S.user?S.user.name:'')}">
-    <label class="fl" style="margin-top:12px">行政密碼</label>
-    <input type="password" id="lgKey" placeholder="${DEMO?'示範模式隨便輸入即可':'請向資訊組索取'}">
-    <div class="hint">老師看週報與活動詳細不需要登入；登錄活動、看管理資訊才需要。</div>
+    <label class="fl">身分</label>
+    <div class="chips" id="lgOffice">${[...LOGIN_OFFICES,'管理者'].map(o=>`<button type="button" class="chip ${cur.office===o?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>
+    <label class="fl" style="margin-top:14px">組別或姓名（選填，會記在異動紀錄）</label>
+    <input type="text" id="lgName" placeholder="例：訓育組" value="${esc(cur.name && cur.office ? cur.name.replace(cur.office,'').trim() : '')}">
+    <label class="fl" style="margin-top:12px">密碼</label>
+    <input type="password" id="lgKey" placeholder="${DEMO?'示範模式隨便輸入即可':'各處室密碼由管理者發給'}">
+    <div class="hint">老師看週報與活動詳細不需要登入。各處室只能登錄、編輯、刪除自己處室的活動；管理者可以管理全部活動並設定各處室密碼。</div>
     <div class="parse-bad hidden" id="lgErr"></div>
     <div class="acts">${S.user?'<button class="btn danger" data-out>登出</button>':''}<button class="btn" data-x>取消</button><button class="btn primary" data-ok>登入</button></div>`,
   (m, close)=>{
+    let office = cur.office || '';
+    const box = m.querySelector('#lgOffice');
+    box.addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(!b) return; office = b.dataset.v; box.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on', x===b)); m.querySelector('#lgKey').focus(); });
     m.querySelector('[data-x]').onclick = close;
     const out = m.querySelector('[data-out]');
-    if(out) out.onclick = async ()=>{ S.user=null; save('cal_user', null); close(); renderWho(); await refresh(); route(); };
+    if(out) out.onclick = async ()=>{ S.user=null; S.form=null; S.editingId=null; save('cal_user', null); close(); renderWho(); await refresh(); route(); };
     const go = async ()=>{
-      const name = m.querySelector('#lgName').value.trim(), key = m.querySelector('#lgKey').value;
+      const nm = m.querySelector('#lgName').value.trim(), key = m.querySelector('#lgKey').value;
       const err = m.querySelector('#lgErr');
-      if(!name){ err.textContent='請填處室／組別'; err.classList.remove('hidden'); return; }
+      if(!office){ err.textContent='請先選身分（哪一個處室，或管理者）'; err.classList.remove('hidden'); return; }
+      if(!key){ err.textContent='請輸入密碼'; err.classList.remove('hidden'); return; }
+      const name = office==='管理者' ? nm : (nm ? `${office} ${nm}` : office);
       try{
-        const prev = S.user; S.user = {name, key};
-        await api('login').catch(e=>{ S.user = prev; throw e; });
-        save('cal_user', S.user); close(); renderWho(); toast('已登入：'+esc(name));
+        const prev = S.user; S.user = {office, name, key, role: office==='管理者'?'admin':'office'};
+        const r = await api('login').catch(e=>{ S.user = prev; throw e; });
+        S.user.role = r.role || S.user.role;
+        S.form = null; S.editingId = null;
+        save('cal_user', S.user); close(); renderWho(); toast('已登入：'+esc(office==='管理者'?'管理者':name));
         await refresh(); after ? after() : route();
       }catch(e){ err.textContent = e.message; err.classList.remove('hidden'); }
     };
     m.querySelector('[data-ok]').onclick = go;
     m.querySelector('#lgKey').addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
-    setTimeout(()=>m.querySelector(S.user?'#lgKey':'#lgName').focus(), 50);
+    setTimeout(()=>m.querySelector(office?'#lgKey':'#lgName').focus(), 50);
+  });
+}
+async function openPasswords(){
+  let st;
+  try{ st = await api('pwStatus'); }catch(e){ toast('讀取失敗：'+esc(e.message)); return; }
+  modal(`<h3>各處室密碼設定</h3>
+    <div class="hint" style="margin-top:0;margin-bottom:12px">要換密碼的處室才填，空白表示不變。密碼至少 4 個字。設定後請告訴該處室的同仁。</div>
+    ${st.offices.map(o=>`<div style="display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;margin-bottom:10px">
+      <b>${o.office}</b><input type="text" data-pw="${o.office}" placeholder="輸入新密碼" autocomplete="off"><span class="hint" style="margin:0">${o.isSet?'已設定':'<span style="color:var(--danger)">未設定</span>'}</span></div>`).join('')}
+    <div class="hint">也可以直接打開 Google 試算表的「處室密碼」工作表修改。</div>
+    <div class="parse-bad hidden" id="pwErr"></div>
+    <div class="acts"><button class="btn" data-x>關閉</button><button class="btn primary" data-ok>儲存密碼</button></div>`,
+  (m, close)=>{
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = async ()=>{
+      const passwords = {};
+      m.querySelectorAll('[data-pw]').forEach(i=>{ if(i.value.trim()) passwords[i.dataset.pw] = i.value.trim(); });
+      if(!Object.keys(passwords).length){ close(); return; }
+      try{ const r = await api('setPasswords', {passwords}); close(); toast('已更新：' + esc((r.changed||[]).join('、'))); }
+      catch(e){ const err = m.querySelector('#pwErr'); err.textContent = e.message; err.classList.remove('hidden'); }
+    };
   });
 }
 
@@ -684,8 +743,8 @@ function openLogin(after){
    登錄頁
    ============================================================ */
 function blankForm(date){
-  const myOffice = S.user ? (OFFICES.find(o=>S.user.name.includes(o.name) || S.user.name.includes(o.short))||{}).name : '';
-  return {id:'', office: myOffice||'', subject:'', startDate: date||'', endDate: date||'', time:'', location:'', targets:[], needs:'', contact: S.user?S.user.name:'', note:'', attachments:[], toWeb:true, status:'草稿'};
+  const myOffice = S.user && S.user.role!=='admin' ? S.user.office : '';
+  return {id:'', office: myOffice||'', subject:'', startDate: date||'', endDate: date||'', time:'', location:'', targets:[], needs:'', contact: S.user && S.user.role!=='admin' ? S.user.name : '', note:'', attachments:[], toWeb:true, status:'草稿'};
 }
 function renderRegister(){
   const app = document.getElementById('app');
@@ -714,7 +773,8 @@ function renderRegister(){
       <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 4px">
 
       <div class="sec-title">處室 <span class="req">*</span></div>
-      <div class="chips" id="fOffice">${OFFICES.map(o=>`<button type="button" class="chip ${f.office===o.name?'on':''}" data-v="${o.name}">${o.name}</button>`).join('')}</div>
+      <div class="chips" id="fOffice">${OFFICES.map(o=>`<button type="button" class="chip ${f.office===o.name?'on':''}" data-v="${o.name}" ${isAdmin()||o.name===S.user.office?'':'disabled'}>${o.name}</button>`).join('')}</div>
+      ${isAdmin()?'':`<div class="hint">以「${esc(S.user.office)}」身分登入，只能登錄自己處室的活動。學校重大行事曆請由管理者登錄。</div>`}
 
       <div class="sec-title">主旨 <span class="req">*</span></div>
       <input type="text" id="fSubject" value="${esc(f.subject)}" placeholder="四年級交通安全宣導">
@@ -922,7 +982,8 @@ function openNotice(){
       const r = parseNotice(txt);
       readForm();
       const f = S.form;
-      ['subject','time','location','contact','needs','office'].forEach(k=>{ if(r[k]) f[k] = r[k]; });
+      ['subject','time','location','contact','needs'].forEach(k=>{ if(r[k]) f[k] = r[k]; });
+      if(r.office && isAdmin()) f.office = r.office;
       if(r.targets) f.targets = r.targets;
       if(r.startDate){ f.startDate = r.startDate; f.endDate = r.startDate; S.selDate = r.startDate; const d = pd(r.startDate); S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1); }
       close(); renderRegister();
@@ -954,6 +1015,7 @@ function renderCal(){
   const pend = S.events.filter(e=>e.pendingDelete);
   const toImport = finalEvents().filter(e=>isTrue(e.toWeb) && !e.webImportedAt);
   box.innerHTML = `
+    ${isAdmin()?`<div style="display:flex;align-items:center;gap:10px;background:#eef4fb;border-radius:10px;padding:10px 14px;margin-bottom:16px"><span>🔑 管理者</span><button class="btn sm" id="pwBtn" style="margin-left:auto">設定各處室密碼</button></div>`:''}
     <div class="cal-head"><button class="iconbtn" id="cPrev" aria-label="上個月">‹</button><h2>${y-1911} 年 ${mo+1} 月</h2><button class="iconbtn" id="cNext" aria-label="下個月">›</button></div>
     <div class="legend">${OFFICES.map(o=>`<span><i class="dot" style="background:${o.color}"></i>${o.short}</span>`).join('')}</div>
     <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
@@ -970,6 +1032,7 @@ function renderCal(){
     ${pend.length ? `<div class="side-box"><h3>⚠️ 需到系統刪除（${pend.length}）</h3><div class="hint" style="margin-top:0">已匯入校網後又改日期、主旨或取消的活動，請文書到校務行政系統刪除舊的那筆。</div>
       ${pend.map(e=>`<div class="del-item">舊資料：<b>${esc(e.pendingDelete)}</b><div style="display:flex;gap:8px;margin-top:6px"><a class="btn sm" href="#/event/${e.id}">查看</a><button class="btn sm" data-clr="${e.id}">已刪除</button></div></div>`).join('')}</div>` : ''}
   `;
+  const pwB = box.querySelector('#pwBtn'); if(pwB) pwB.onclick = openPasswords;
   box.querySelector('#cPrev').onclick = ()=>{ S.calMonth = new Date(y, mo-1, 1); renderCal(); };
   box.querySelector('#cNext').onclick = ()=>{ S.calMonth = new Date(y, mo+1, 1); renderCal(); };
   box.querySelectorAll('.cal [data-d]').forEach(b=>b.onclick = ()=>{
@@ -1167,11 +1230,13 @@ function renderEvent(id){
       <div class="logs">${logs.length ? logs.map(l=>`<div class="log"><span class="tm">${esc(String(l.time).slice(5,16).replace('-','/'))}</span><span class="u">${esc(l.user)}</span><span class="tx">${esc(l.text)}</span></div>`).join('') : '<div class="log"><span class="tx hint">沒有紀錄</span></div>'}</div>
       ${e.pendingDelete?`<div class="notice red">⚠️ 舊資料「${esc(e.pendingDelete)}」已匯入校網，需要文書到校務行政系統刪除。<button class="btn sm" id="clrPend" style="margin-left:8px">已刪除</button></div>`:''}
       ${e.webImportedAt?`<div class="notice">這筆已匯入校網。若要改日期或主旨，儲存後會自動列入「需到系統刪除」清單，請文書刪除舊的那筆。</div>`:''}
-      ${e.status!=='已取消' ? `<div class="det-acts" style="margin-top:22px">
-        <button class="btn dark" id="editEv" style="padding:12px 30px">編輯這個活動</button>
-        <button class="btn danger" id="cancelEv" style="padding:12px 30px">取消這個活動</button>
+      ${canEdit(e) ? `<div class="det-acts" style="margin-top:22px">
+        ${e.status!=='已取消' ? `<button class="btn dark" id="editEv" style="padding:12px 30px">編輯這個活動</button>
+        <button class="btn danger" id="cancelEv" style="padding:12px 30px">取消這個活動</button>` : ''}
+        ${!e.webImportedAt ? '<button class="btn danger" id="delEv">刪除</button>' : ''}
         ${isTrue(e.toWeb) && e.status==='已定案' && !e.webImportedAt ? '<button class="btn" id="markEv">標記已匯入校網</button>':''}
-      </div>` : ''}
+      </div>` : `<div class="notice">這是「${esc(e.office)}」的活動，只有${esc(e.office)}或管理者可以編輯、刪除。</div>
+        ${isTrue(e.toWeb) && e.status==='已定案' && !e.webImportedAt ? '<div class="det-acts" style="margin-top:14px"><button class="btn" id="markEv">標記已匯入校網</button></div>':''}`}
     </div>` : `<div class="card"><h2 style="margin-top:0;font-size:19px">${esc(e.office)} 活動</h2><p>${esc(dateRangeText(e))}　${esc(timeDisplay(e.time))}</p><p class="hint">行政人員登入後可以看到狀態、異動紀錄與編輯功能。</p><button class="btn" id="lgHere">行政登入</button></div>`}
   </div>`;
   const $ = x => document.getElementById(x);
@@ -1188,6 +1253,10 @@ function renderEvent(id){
   if($('cancelEv')) $('cancelEv').onclick = async ()=>{
     if(!(await confirmBox(`確定要取消「${esc(e.subject)}」嗎？<br>活動會從週報與 Google 日曆移除，但資料與紀錄會保留在試算表。`,'取消活動',true))) return;
     try{ await api('cancel', {id:e.id}); await refresh(); renderEvent(id); toast('已取消活動'); }catch(x){ toast('失敗：'+esc(x.message)); }
+  };
+  if($('delEv')) $('delEv').onclick = async ()=>{
+    if(!(await confirmBox(`確定要<b>永久刪除</b>「${esc(e.subject)}」嗎？<br>試算表裡的這一列會被刪掉，Google 日曆也會移除，<b>無法復原</b>。<br>（只是活動不辦了，建議用「取消這個活動」，紀錄會保留。）`,'永久刪除',true))) return;
+    try{ await api('delete', {id:e.id}); await refresh(); toast('已刪除活動'); location.hash = '#/week/' + iso(mondayOf(pd(e.startDate))); }catch(x){ toast('失敗：'+esc(x.message)); }
   };
   if($('markEv')) $('markEv').onclick = async ()=>{ try{ await api('markImported', {ids:[e.id]}); await refresh(); renderEvent(id); toast('已標記為已匯入校網'); }catch(x){ toast('失敗：'+esc(x.message)); } };
   if($('clrPend')) $('clrPend').onclick = async ()=>{ try{ await api('clearPendingDelete', {id:e.id}); await refresh(); renderEvent(id); }catch(x){ toast('失敗：'+esc(x.message)); } };
@@ -1211,6 +1280,7 @@ async function boot(){
   document.getElementById('brand').innerHTML = `${esc(C.SCHOOL)}<span>|</span>行政行事曆入口`;
   document.title = `${C.SCHOOL}｜行政行事曆入口`;
   document.getElementById('whoBtn').onclick = ()=>openLogin();
+  if(S.user && !S.user.office){ S.user = null; save('cal_user', null); }   // 舊版登入資料，請重新登入
   renderWho();
   document.getElementById('app').innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">讀取中…</div>';
   await refresh();
@@ -1222,3 +1292,4 @@ boot();
 </script>
 </body>
 </html>
+
